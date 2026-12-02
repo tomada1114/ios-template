@@ -53,8 +53,8 @@ or `design=open` issue ships only when named or with `--include-design` (step 2b
 ## Sub-agents and run state
 
 Spawn by `subagent_type`, naming a `.claude/agents/` tier, never a bare `model`:
-`executor` for a settled spec (implementation, review fix, CI repair); `architect` for
-foundational implementation, priority research, the review fallback, a CI failure that
+`executor` for a settled spec (implementation, review fix, CI repair) and priority
+research; `architect` for foundational implementation, the review fallback, a CI failure that
 survived two attempts, and design decisions; `scout` for read-only research that only collects or
 enumerates; `worker` for tool-free drafting from a complete brief ([cost-discipline.md](references/cost-discipline.md#model-tiers)).
 **Reuse before respawn:** a resume or next repair attempt goes to the same agent via
@@ -85,7 +85,7 @@ Read the block; do not re-derive it ([plan-output.md](references/plan-output.md)
 
 Three or fewer: read them against [priority-rubric.md](references/priority-rubric.md)
 and run `apply_priority_labels.py --backfill --set N=P0 --quiet`. More, or a close top
-two: one `architect` with [agents/priority-research.md](references/agents/priority-research.md).
+two: one `executor` with [agents/priority-research.md](references/agents/priority-research.md).
 Re-plan (`--refresh --record`) and proceed without asking.
 
 ## 2b. Decide a design that gates the pick
