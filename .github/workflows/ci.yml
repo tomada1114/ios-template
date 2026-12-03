@@ -38,7 +38,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           # XcodeGen/xcbeautify are macOS-only; install just the Linux-capable linters here.
           # just: scripts/checks/just-recipes-exist.sh (and its tests) call it.
@@ -90,7 +90,7 @@ jobs:
       - uses: ./.github/actions/select-xcode
         if: needs.changes.outputs.simulator != 'false'
 
-      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         if: needs.changes.outputs.simulator != 'false'
 
       - name: Run tests with coverage floor
@@ -164,7 +164,7 @@ jobs:
       - uses: ./.github/actions/select-xcode
         if: needs.changes.outputs.simulator != 'false'
 
-      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         if: needs.changes.outputs.simulator != 'false'
 
       - name: Bootstrap a pristine copy as the demo app
@@ -340,7 +340,7 @@ jobs:
           persist-credentials: false
 
       - name: zizmor
-        uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd # v0.8.1
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
           # Plain annotations instead of SARIF upload — keeps permissions read-only.
           advanced-security: false
