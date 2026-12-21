@@ -140,7 +140,7 @@ the tier's settings and instructions.
 
 | Step | Tier | Why |
 |---|---|---|
-| 2 priority research | `executor` | ranking follows the written rubric over a backlog-wide digest, and a wide read runs on executor |
+| 2 priority research | `executor` | ranking follows the written rubric over a backlog-wide digest, a settled spec |
 | 3 implementation (and its resumes) | `executor` | a settled spec with a clear pass/fail |
 | 3 implementation of a foundational or design-bearing issue | `architect` | [below](#the-foundation-exception-architect-for-what-the-backlog-builds-on) |
 | 4 review fix (parallel mode) | `executor` | applying already-triaged findings |
