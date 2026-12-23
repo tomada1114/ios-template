@@ -27,8 +27,8 @@ one `swift test`: the first two run in local `just check` when the change touche
 paths, and all five in `just check-release` before a release, which also runs the UI
 test on an iPad (`just uitest-ipad`). A pull request
 also fires on `ready_for_review`, so marking a draft ready starts the run that does the
-macOS work. and `zizmor` (ubuntu: the required `Workflow Security Lint`, zizmor's audit of
-every workflow, configured by `.github/zizmor.yml`). Beside it run `check-pr-title.yml`
+macOS work. The last job is `zizmor` (ubuntu: the required `Workflow Security Lint`,
+zizmor's audit of every workflow, configured by `.github/zizmor.yml`). Beside `ci.yml` run `check-pr-title.yml`
 (the required `Validate PR title`) and `pr-label.yml`, which labels a pull request from
 its title type with `scripts/label-pr.sh` checked out at the base SHA, and the security
 workflows: `codeql.yml` (CodeQL for the package's Swift, on push to `main` and weekly),

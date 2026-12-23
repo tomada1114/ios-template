@@ -75,7 +75,7 @@ Building the app needs Xcode (`.xcode-version`) **with its iOS platform installe
 
 ## Validating a change
 
-Run the narrowest check that can fail, then `just check` before you open a PR. The rule
+Run the narrowest check that can fail, then `just check` before you open a PR. The skill
 for the area you touched names its own check; the rest are here. `just smoke`,
 `just build-device`, `just analyze`, and `just uitest-ipad` run in neither `just check`
 nor CI: run the one the table names when your change is in its area, and
@@ -91,7 +91,7 @@ an iPhone and on an iPad (the iPad run skips with a one-line notice in an app wh
 | A UI test that fails some runs and passes others, or depends on timing | No rerun to green: `running-the-app`'s `references/investigating-a-flaky-ui-test.md` for keeping and reading the failing `.xcresult` and measuring the load; `triaging-issues` for what its issue records |
 | Behavior only the running app shows | `just run`, then `just logs` — no gate asserts it, so the PR carries the evidence (a screenshot: `xcrun simctl io booted screenshot shot.png`; the `running-the-app` skill) |
 | A permission prompt, or behavior after a grant is revoked | `just reset-permissions`, then `just run` |
-| Swift code that may leave an `internal` or `private` declaration, or an import, unused — or `.swiftlint.yml`'s `analyzer_rules`, or `scripts/analyze.sh` | `just analyze` (`swiftlint analyze` over the compiler log of a clean iOS Simulator build-for-testing of the app and the package; `just lint` never runs analyzer rules); `scripts/tests/analyze_test.sh` for the script itself. Remove a flagged import by hand and rerun `just test`: the analysis sees only a Debug iOS Simulator compile, and the package also builds for macOS. A declaration or import used only under `#if os(macOS)`, `#if !DEBUG`, or `#if !targetEnvironment(simulator)` can be flagged falsely: do not delete it — restructure it so that build references it, or report it |
+| Swift code that may leave an `internal` or `private` declaration, or an import, unused — or `.swiftlint.yml`'s `analyzer_rules`, or `scripts/analyze.sh` | `just analyze` (`just lint` never runs analyzer rules); `scripts/tests/analyze_test.sh` for the script itself. Remove a flagged import by hand and rerun `just test`. One used only under `#if os(macOS)`, `#if !DEBUG`, or `#if !targetEnvironment(simulator)` can be flagged falsely: do not delete it (`changing-gates`' `references/analyzer-rules.md`) |
 | A `just` recipe name, a workflow's `uses:`, `permissions:`, `concurrency:`, or `run:` shell, a Dependabot or Renovate commit prefix or cooldown, a skill's frontmatter, the `## Product` section, `.claude/settings.json`'s `permissions` rules, the Core import ban list (`.swiftlint.yml`'s `no_ui_import_in_core` or `ArchitectureBoundaryTests.forbiddenModules`), the gates `just check` or `ci.yml` runs, `.github/rulesets/main.json`'s required contexts, or a label an issue form, a workflow, a dependency bot, or `scripts/label-pr.sh` applies | `just check-harness` |
 | A skill under `.claude/skills/` | `just check-harness`; `just test-scripts` when the skill ships scripts (it runs their `scripts/tests/` unittest suite) |
 | A workflow under `.github/workflows/` | `just lint` (actionlint), then `just check-harness` |
