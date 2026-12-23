@@ -36,7 +36,12 @@ workflows: `codeql.yml` (CodeQL for the package's Swift, on push to `main` and w
 request that edits it, with `.gitleaksignore` holding the fake fixture's fingerprints),
 `osv-scan.yml` (OSV on every pull request and weekly), `dependency-review.yml` (the
 required `Dependency Review`, with the license allow-list), and `scorecard.yml` (OpenSSF
-Scorecard, weekly). A job added later is added to this paragraph by the change that adds
+Scorecard, weekly). `retry-unstarted-jobs.yml` checks nothing: when `ci.yml` or
+`codeql.yml` ends red only because GitHub cancelled jobs before giving them a runner, it
+reruns them, up to five attempts in all (`scripts/retry-unstarted-jobs.sh`, checked out
+from the default branch; a new workflow with a macOS job joins its `workflows:` list). It
+never reruns a run in which a check failed, so it cannot turn a flaky test green; keep it
+that way. A job added later is added to this paragraph by the change that adds
 it.
 
 Dependabot (`.github/dependabot.yml`) bumps the pinned `uses:` SHAs and their `# v…`

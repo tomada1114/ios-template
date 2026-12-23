@@ -53,6 +53,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- CI jobs that GitHub cancels before giving them a runner, which macOS jobs meet when
+  hosted runners are short, are rerun automatically, up to five attempts in all
+  (`.github/workflows/retry-unstarted-jobs.yml`, `scripts/retry-unstarted-jobs.sh`). A
+  run in which any check failed is never rerun.
 - `just build-device` (`scripts/build-device.sh`) now holds the linked Release
   executable to the bundled `PrivacyInfo.xcprivacy`: it reads the symbols the binary
   imports (`xcrun nm -u`) and the Objective-C selectors it sends (`xcrun otool`), maps

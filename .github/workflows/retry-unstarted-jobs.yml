@@ -1,0 +1,50 @@
+name: Retry Unstarted Jobs
+
+# GitHub cancels a job it finds no runner for within 15 minutes, which turns CI red with
+# nothing wrong in the code. This reruns such jobs, and never a check that failed:
+# scripts/retry-unstarted-jobs.sh tells them apart.
+
+on:
+  # A run cannot rerun itself, so this starts when one ends. The event carries a write
+  # token even for a fork's pull request, which is why zizmor flags it: this workflow
+  # checks out the default branch only, never the pull request's code, and passes the
+  # script nothing from the event but the run's id.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    # The workflows with a macOS job.
+    workflows: [CI, CodeQL]
+    types: [completed]
+
+permissions: {}
+
+defaults:
+  run:
+    # `bash` runs as `bash --noprofile --norc -eo pipefail {0}`; an unnamed shell is
+    # `bash -e {0}`, which misses a failure before a `|`
+    # (scripts/checks/workflow-hygiene.sh).
+    shell: bash
+
+jobs:
+  retry:
+    name: Retry Unstarted Jobs
+    # The first attempt only: the script itself watches every later one.
+    if: >-
+      github.event.workflow_run.run_attempt == 1 &&
+      contains(fromJSON('["failure", "cancelled"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    # Four more 15-minute waits for a runner, then a job of up to 30 minutes.
+    timeout-minutes: 120
+    permissions:
+      actions: write # rerun the jobs
+      checks: read # read why a job was cancelled
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Rerun the jobs that never got a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: scripts/retry-unstarted-jobs.sh "$RUN_ID"

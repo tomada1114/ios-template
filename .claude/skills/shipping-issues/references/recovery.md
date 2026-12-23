@@ -95,6 +95,12 @@ actually appear among the branch's CI runs before starting `ci_watch.sh`.
 
 ## CI fails
 
+First rule out a job that never ran: cancelled after 15 minutes with no steps, annotated
+"was not acquired by Runner". GitHub had no runner for it, so there is nothing to repair
+and it uses up no attempt. `retry-unstarted-jobs.yml` reruns it by itself (up to five
+attempts); watch the checks again. When any other check failed too, that workflow leaves
+the run alone, and the repair below applies to that check.
+
 Fill and spawn one sub-agent -- a fresh one once the same failure
 has survived two attempts in a row -- with
 [agents/ci-repair.md](agents/ci-repair.md),
