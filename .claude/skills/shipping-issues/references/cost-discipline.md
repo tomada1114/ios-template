@@ -1,7 +1,7 @@
 # Cost discipline
 
 What this skill keeps out of the main context, why the run count is what it
-is, and why each spawn gets the tier it gets. Read it when deciding whether
+is, and which steps are delegated. Read it when deciding whether
 to delegate a step, before changing a run count, or before picking a
 `/code-review` effort.
 
@@ -11,8 +11,8 @@ to delegate a step, before changing a run count, or before picking a
   - [Why never `low`: a diff it cannot see](#why-never-low-a-diff-it-cannot-see)
 - [What the startup costs](#what-the-startup-costs)
 - [Run budget](#run-budget)
-- [Model tiers](#model-tiers)
-  - [The foundation exception: `architect` for what the backlog builds on](#the-foundation-exception-architect-for-what-the-backlog-builds-on)
+- [What is delegated](#what-is-delegated)
+  - [Foundational issues: what the backlog builds on](#foundational-issues-what-the-backlog-builds-on)
   - [The floor: too small to delegate](#the-floor-too-small-to-delegate)
 - [What parallel mode costs](#what-parallel-mode-costs)
 
@@ -116,7 +116,7 @@ couple of targeted reads.
 Two things scale that count beyond the issue list itself, both deliberately
 bounded:
 
-- **Background design agents (step 8b)** -- one `architect` run per design-blocked
+- **Background design agents (step 8b)** -- one run per design-blocked
   issue, capped at 3 in flight. They cost nothing in wall-clock on the shipping
   path (nothing ever waits on one) and almost nothing in this context: what
   comes back is a verdict and a two-line approach, while the design itself goes
@@ -129,40 +129,33 @@ bounded:
   termination condition and no budget the user agreed to. Depth 1, then stop
   and report.
 
-## Model tiers
+## What is delegated
 
-Every spawn names one of the committed tiers in `.claude/agents/` as its
-`subagent_type` (`AGENTS.md`'s "Sub-agents" documents them). The tier files are
-generated outside this repository from the owner's canonical tier definitions and must
-not be edited by hand; each
-carries its own model and settings, so spawning with a bare `model` instead loses
-the tier's settings and instructions.
+Work is not split by model. Every spawn is a general-purpose sub-agent that inherits
+this session's model and effort (`AGENTS.md`'s "Sub-agents"); a spawn buys context
+isolation, parallelism, or an independent reading, never a cheaper or stronger model.
 
-| Step | Tier | Why |
-|---|---|---|
-| 2 priority research | `executor` | ranking follows the written rubric over a backlog-wide digest, a settled spec |
-| 3 implementation (and its resumes) | `executor` | a settled spec with a clear pass/fail |
-| 3 implementation of a foundational or design-bearing issue | `architect` | [below](#the-foundation-exception-architect-for-what-the-backlog-builds-on) |
-| 4 review fix (parallel mode) | `executor` | applying already-triaged findings |
-| 4 review fallback | `architect` | review and bug-finding is judgment work with an unresolved spec |
-| 6 CI repair, attempts 1-2 | `executor` | a failing check with a log is usually a settled fix |
-| 6 CI repair, once the same failure survived two attempts | `architect` | persistent failure means the spec (or the fix) needs judgment, not another mechanical retry |
-| 8b design decision | `architect` | deciding an approach nobody has decided is the least mechanical work here, and a bad decision recorded on an issue outlives the run |
-| single-shot drafting or checking from a complete brief -- several follow-up bodies from findings this session already verified, say | `worker` | no repository tools needed; the brief carries everything |
-| read-only research that only collects or enumerates -- no judgment, no file changes | `scout` | nothing to decide or edit; it returns findings only |
+| Step | Why it is a sub-agent |
+|---|---|
+| 2 priority research | reads the bodies of a whole backlog; only the pick comes back |
+| 3 implementation (and its resumes) | the exploration and the diff stay out of this context |
+| 4 review fix (parallel mode) | it writes in each branch's own worktree, several at once |
+| 4 review fallback | the reader must not be the session that judged the change |
+| 6 CI repair | the log and the hunt for the cause stay out of this context; a fresh agent takes the third attempt, because two failures mean the first one's reading is wrong |
+| 8b design decision | it runs in the background while this session ships |
 
-A resume or patch run keeps the tier its first run used, and goes to the same
-agent by `SendMessage` while it is reachable
+A resume or patch run goes to the same agent by `SendMessage` while it is reachable
 ([implement-and-review.md](implement-and-review.md#resuming-a-run)). The design
 agent is also the only sub-agent here that writes to GitHub (one comment, one
 label) and the only one that writes no code at all.
 
-### The foundation exception: `architect` for what the backlog builds on
+### Foundational issues: what the backlog builds on
 
 Some issues are not "fully specified work with a clear pass/fail" even when
 their body is excellent, because what they produce is a **shape other issues
-copy** rather than a behavior a test pins down. Spawn the step 3 implementation
-on **`architect`** when the issue is any of:
+copy** rather than a behavior a test pins down. Say so in the implementation prompt,
+and judge the returned shape itself, not only its acceptance lines, when the issue is
+any of:
 
 - **Architecture or a skeleton** -- a new target in `Package.swift`, the
   composition root in `App/`, the Core / UI / Platform boundary, the app shape
@@ -177,17 +170,17 @@ on **`architect`** when the issue is any of:
 
 The test is not difficulty, it is **blast radius**: would a wrong call here be
 cheap to correct in its own follow-up, or would it be copied by every issue
-after it? Only the second earns `architect`.
+after it? Only the second is foundational.
 
 Signals visible before spawning, straight off `issue_digest.py`: an
 `unblocks=N` of 2 or more, a `foundation`/`schema`/`interface` signal, or a
 Done-means written as a structure to establish rather than a behavior to
 observe. Any one of those is a reason to look; the blast-radius test decides.
 
-Everything else stays on `executor`, which is most of a backlog: bug fixes,
+Everything else is not, which is most of a backlog: bug fixes,
 removals, mechanical rewrites, config edits, documentation that follows a shape
 already settled, and any issue whose Done-means is a command that passes. A
-removal-only issue is `executor` even when it is `P0` and unblocks the whole
+removal-only issue is not foundational even when it is `P0` and unblocks the whole
 chain -- deleting what a decision already condemned carries no design in it.
 
 Implementation stays delegated even when the main session could do the work
@@ -221,7 +214,7 @@ in the step 10 report that the run implemented it directly, so the choice is
 visible rather than looking like a skipped step.
 
 Everything above that floor -- anything with a file to find, a module to read,
-or a test to design -- stays delegated, whatever the main model is.
+or a test to design -- stays delegated.
 
 ## What parallel mode costs
 
@@ -232,7 +225,7 @@ set up first.
 **Added, per issue in a parallel batch:** one dependency install and one
 baseline verify (`worktree_setup.sh`), both outside this context -- the parent
 reads one `verdict:` line each. Plus, per branch with accepted review
-findings, one `executor` fix run that serial mode gets for free from
+findings, one fix run that serial mode gets for free from
 `/code-review --fix`.
 
 **Saved:** the implementations overlap instead of queueing, which is the

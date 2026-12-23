@@ -283,12 +283,10 @@ before designing it: `core.md` (MyAppCore), `ui.md` (MyAppUI, `App/`, LaunchUITe
 
 ### Sub-agents
 
-`.claude/agents/` defines the `subagent_type` tiers (`executor`, `architect`, `scout`,
-`worker`), generated outside this repository from the owner's canonical tier
-definitions; never edit them by hand. Delegate by naming a tier as `subagent_type`,
-never with a bare `model`: each tier file carries its model, effort, and instructions,
-and a bare `model` drops them. Pick the tier by its `description`. Most work needs no
-delegation, and a decision that needs this conversation stays with the main session.
+Do not split work by model: a sub-agent inherits this session's model and effort, so set
+neither when spawning one, and keep no `.claude/agents/` definitions in this repository.
+Most work needs no delegation, and a decision that needs this conversation stays with
+the main session.
 
 ## Security and human approval
 

@@ -46,7 +46,7 @@ when one does it anyway.
 
 Same reading, same rule: don't retry blindly. Resume by naming only what is
 left -- a `SendMessage` to the same agent while it is reachable, otherwise a new
-run on the same tier -- or record `--event blocked` if nothing landed at all.
+run -- or record `--event blocked` if nothing landed at all.
 
 ## The implementation missed or widened the spec
 
@@ -59,7 +59,7 @@ the files the spec actually touches, not the whole diff by default.
 
 Missing part of the spec, or quietly widened: send it back naming only what is
 left -- to the same agent by `SendMessage` while it is reachable, otherwise to a
-new run on the same tier as the first. Don't re-run the whole task. Up to **2**
+new run. Don't re-run the whole task. Up to **2**
 resume/patch runs on top of the first; a third miss means the issue itself is
 underspecified, so record `--event blocked` and report `NEEDS-CLARIFICATION`
 instead of spawning again.
@@ -75,14 +75,14 @@ branch's repairs into the main checkout and leave it dirty -- the exact state
 
 The review itself reads `<base>...<branch>` from the shared object store and is
 safe from anywhere; only the writing half is not. So in parallel mode: review
-each branch without `--fix`, triage the whole batch, then spawn one `executor` fix
+each branch without `--fix`, triage the whole batch, then spawn one fix
 run per branch with accepted findings, scoped to that branch's worktree, using
 [agents/review-fix.md](agents/review-fix.md).
 
 ## `/code-review` cannot be launched
 
 Host won't let this session run the slash command -> one independent,
-**read-only** `architect` against the branch, using
+**read-only** sub-agent against the branch, using
 [agents/review-fallback.md](agents/review-fallback.md),
 triaged the same way. Never re-read your own diff and call that a review.
 
@@ -95,7 +95,7 @@ actually appear among the branch's CI runs before starting `ci_watch.sh`.
 
 ## CI fails
 
-Fill and spawn an **`executor`** -- a fresh **`architect`** once the same failure
+Fill and spawn one sub-agent -- a fresh one once the same failure
 has survived two attempts in a row -- with
 [agents/ci-repair.md](agents/ci-repair.md),
 its work directory set to whichever checkout holds the branch: the main checkout

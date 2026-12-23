@@ -42,10 +42,9 @@ only because they write nothing: the review fallback and the design agent read
 a checkout others are working in without disturbing it. Everything downstream
 of implementation still runs one PR at a time in the parent.
 
-**Every spawn names a tier.** Pass the tier from `.claude/agents/` as the
-`subagent_type` -- `executor`, `architect`, `scout`, or `worker` -- never a bare
-`model`, which loses the tier's settings and instructions. Which step
-takes which tier, and why: [cost-discipline.md](cost-discipline.md#model-tiers).
+**No spawn names a model or an effort.** Each is a general-purpose sub-agent that
+inherits this session's. What each step buys by delegating:
+[cost-discipline.md](cost-discipline.md#what-is-delegated).
 
 ## Standing prohibitions for every spawn
 
@@ -91,16 +90,15 @@ still has to clear the repository's own viability gate before any of it runs.
 
 Prompt body: [references/agents/priority-research.md](agents/priority-research.md).
 Fill its `{brace}` placeholders from the current repo and run count, then
-spawn it as `executor`.
+spawn it.
 
 ## Implementation (step 3)
 
-Spawn one sub-agent per issue. **`executor` is the default; `architect` when
-the issue is foundational** -- architecture or a skeleton, an interface/port/schema,
-or a skill, instruction file, or gate whose shape the rest of the backlog
-copies. The test is blast radius, not difficulty:
-[cost-discipline.md#the-foundation-exception-architect-for-what-the-backlog-builds-on](cost-discipline.md#the-foundation-exception-architect-for-what-the-backlog-builds-on).
-A resume/patch run stays on the tier its first run used, and goes to that same
+Spawn one sub-agent per issue. When the issue is foundational -- architecture or a
+skeleton, an interface/port/schema, or a skill, instruction file, or gate whose shape
+the rest of the backlog copies -- say so in the prompt
+([cost-discipline.md](cost-discipline.md#foundational-issues-what-the-backlog-builds-on)).
+A resume/patch run goes to that same
 agent by `SendMessage` while it is reachable. In parallel mode
 issue every prompt in the batch **in one message** -- spawned one after another
 they run one after another, which is the whole thing this mode exists to
@@ -115,7 +113,7 @@ mode at step 4. `/code-review --fix` writes to the session's own working
 tree, which in parallel mode is the main checkout sitting on the default branch
 -- the wrong tree -- so the review runs read-only and the writing is delegated
 here instead. See [SKILL.md step 4](../SKILL.md#4-review-the-branch).
-Zero accepted findings -> no spawn. Spawn one **`executor`** per branch that
+Zero accepted findings -> no spawn. Spawn one sub-agent per branch that
 has any.
 
 Prompt body: [references/agents/review-fix.md](agents/review-fix.md).
@@ -124,7 +122,7 @@ Prompt body: [references/agents/review-fix.md](agents/review-fix.md).
 
 Only when this session's host will not let it launch `/code-review`
 directly -- see [SKILL.md step 4](../SKILL.md#4-review-the-branch).
-Spawn one independent, **read-only** `architect` against the branch.
+Spawn one independent, **read-only** sub-agent against the branch.
 
 Prompt body: [references/agents/review-fallback.md](agents/review-fallback.md).
 
@@ -134,7 +132,7 @@ Only after `ci_watch.sh` returns `FAIL`. Write the failing log to a file
 **outside** the working directory first (`<runstate>/ci/<pr>.log`) -- a stray
 untracked file inside it makes cleanup skip the directory as dirty, and a
 commit convention that stages everything would land the log in the change.
-Spawn an **`executor`** (a fresh **`architect`** once the same failure has
+Spawn one sub-agent (a fresh one once the same failure has
 survived two attempts in a row), one PR at a time; attempt 2 goes to the same
 repair agent by `SendMessage` while it is reachable.
 
@@ -143,7 +141,7 @@ Prompt body: [references/agents/ci-repair.md](agents/ci-repair.md).
 ## Design decision (step 8b)
 
 Spawned at [SKILL.md step 8b](../SKILL.md#8b-unblock-held-designs-in-the-background),
-one **`architect`** per design-blocked issue, **in the background** -- this
+one sub-agent per design-blocked issue, **in the background** -- this
 session spawns a round in one message and goes straight back to shipping.
 
 This is the only sub-agent in this skill that writes to GitHub, and only two
