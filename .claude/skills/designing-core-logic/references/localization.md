@@ -3,9 +3,9 @@
 Core owns every fixed string a reader sees, in
 `Sources/MyAppCore/Resources/Localizable.xcstrings`, and English is the only shipped
 language (`defaultLocalization: "en"`). How a string is declared and how the catalog is
-kept in step with the code are `.claude/rules/core.md` › Wording and localization; this
-file holds why those rules are what they are, how to find drift, and what a second
-language raises.
+kept in step with the code are [conventions.md](conventions.md) ›
+Wording and localization; this file holds why those rules are what they are, how to find
+drift, and what a second language raises.
 
 ## The two builds
 
@@ -39,10 +39,10 @@ synthesized `App/en.lproj/MyApp-InfoPlist.strings`, which exists in no file.
 
 ## A second language
 
-A second language is a design change the owner approves first (`.claude/rules/core.md`).
-It is added in Xcode's catalog editor or with `xcodebuild -importLocalizations`; keys,
-comments, and the English stay English, and an `App/InfoPlist.xcstrings` owes the same
-language. Two questions stay open until an app checks them: whether iOS offers the
-language from the package bundle's `.lproj` alone or also needs `CFBundleLocalizations`
-in `project.yml` (checked in the running app), and how `typos` treats translated values
-(an exclusion would be a gate change).
+A second language is a design change the owner approves first
+([conventions.md](conventions.md)). It is added in Xcode's catalog editor or with
+`xcodebuild -importLocalizations`; keys, comments, and the English stay English, and an
+`App/InfoPlist.xcstrings` owes the same language. Two questions stay open until an app
+checks them: whether iOS offers the language from the package bundle's `.lproj` alone or
+also needs `CFBundleLocalizations` in `project.yml` (checked in the running app), and how
+`typos` treats translated values (an exclusion would be a gate change).

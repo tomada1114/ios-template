@@ -34,8 +34,8 @@ matters`. Findings I rejected are not listed here and must not be inferred.}
 Project conventions: read {workdir}/CLAUDE.md and {workdir}/AGENTS.md before
 changing anything.
 Narrowest check: {the check that covers what the findings touch -- the
-                 touched area's .claude/rules/ file, else AGENTS.md's
-                 "Validating a change" table; never the full verify command,
+                 one AGENTS.md's "Validating a change" table or the
+                 touched area's skill names; never the full verify command,
                  which already ran once on this branch}
 
 Do:

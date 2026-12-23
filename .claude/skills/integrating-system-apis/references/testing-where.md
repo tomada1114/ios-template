@@ -1,7 +1,7 @@
 # What can be tested where
 
 Each part of an integration is proven by exactly one kind of check, chosen by what is
-under test, not by what is convenient. `.claude/rules/testing.md` › Where a Test Goes
+under test, not by what is convenient. The `writing-tests` skill › Where a Test Goes
 states the four kinds; this is the same split applied to a system API.
 
 | What is under test | The test | Where | Runs in |

@@ -32,7 +32,7 @@ struct ArchitectureBoundaryTests {
     ///
     /// `os` and `OSLog` are deliberately absent: logging is not a UI or OS-integration
     /// framework, so Core logs directly through ``MyAppCore/AppLog``
-    /// (`.claude/rules/swift.md` › Logging). The "ignores other modules" case below pins
+    /// (the `writing-swift` skill › Logging). The "ignores other modules" case below pins
     /// that, so narrowing the list to ban them would fail a test rather than pass.
     ///
     /// Must match `.swiftlint.yml`'s `no_ui_import_in_core`: change both lists together.

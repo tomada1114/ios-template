@@ -47,4 +47,4 @@ which `Config/Debug.xcconfig` includes only when it exists; `just run-device` th
 builds, installs, and launches from the command line. App Store and TestFlight
 distribution are left to the app that needs one — a design change and a signing change
 (`AGENTS.md`'s "Security and human approval"). The setup is `docs/running-on-device.md`;
-the rules are `.claude/rules/project.md`'s Local Signing Identity.
+the rules are the `configuring-the-project` skill's Local Signing Identity.

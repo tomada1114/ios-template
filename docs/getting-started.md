@@ -234,8 +234,8 @@ order at the end keeps `just check` green while the folders go.
    `Todos/` folders — `MyAppTestSupport/Todos/`, `MyAppCoreTests/Todos/`, and
    whatever is left of `MyAppCore/Todos/` — and `AppLog.todos`.
 
-`rg -i 'todo'` then lists anything left — including the mentions in `AGENTS.md`,
-`.claude/rules/`, and the skills that cite the to-do list as the worked example — among
+`rg -i 'todo'` then lists anything left — including the mentions in `AGENTS.md`
+and the skills that cite the to-do list as the worked example — among
 them `persisting-data`, and the references `designing-core-logic`'s `view-models.md`,
 and `designing-ui`'s `navigation.md` and `design-lock.md` (skills are edited under
 `.claude/skills/`).

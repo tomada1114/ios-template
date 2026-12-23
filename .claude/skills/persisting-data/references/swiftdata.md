@@ -9,8 +9,8 @@ the main actor never waits on a write it did not ask for. Everything below lives
 
 `PersistenceStore.makeContainer(storage:)` opens the one `ModelContainer`, from the
 app-wide `AppSchemaV1` and `AppMigrationPlan`, and every repository takes it through the
-`init(modelContainer:)` `@ModelActor` generates (`.claude/rules/platform.md` ›
-Persistence). The reason there is only one: a second container with a different schema
+`init(modelContainer:)` `@ModelActor` generates ([SKILL.md](../SKILL.md) › Rules for
+the store). The reason there is only one: a second container with a different schema
 over the same default store file risks failing to open or damaging the store. Each
 repository is its own actor with its own `ModelContext` over the shared container, so
 two of them see each other's saved writes (`PersistenceStoreTests`).
@@ -22,15 +22,15 @@ two of them see each other's saved writes (`PersistenceStoreTests`).
   fault (`.private`: it can quote a path) and throws it unchanged; `App/` answers with
   `UnavailableTodoRepository` for every port the store would have served (`SKILL.md`'s
   "A repository is a port").
-- **A failed save rolls the context back** (`.claude/rules/platform.md` › Mapping
-  framework errors).
+- **A failed save rolls the context back** (`integrating-system-apis`'
+  `references/adapters.md` › Mapping framework errors).
 
 ## The schema is versioned from day one
 
 The schema (`AppSchemaV1`, `AppMigrationPlan`) is the whole app's, not one entity's. The
 stored shape is contract: every store already on a user's device depends on it, which is
-why a shipped schema version is never edited (`.claude/rules/platform.md` ›
-Persistence) and the next change to `TodoRecord` is an `AppSchemaV2` with its stage.
+why a shipped schema version is never edited ([SKILL.md](../SKILL.md) › Rules for
+the store) and the next change to `TodoRecord` is an `AppSchemaV2` with its stage.
 
 - A second entity is the same move: a `@Model` in `AppSchemaV2` plus a stage in
   `AppMigrationPlan`, and a repository over the shared container.

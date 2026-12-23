@@ -39,7 +39,7 @@ public protocol SecureStoring: Sendable {
   the device has not been unlocked since it started, the secret is intact, and the caller
   asks again later rather than treating the user as signed out. Every other status is
   `.storageFailure(status:)`, carrying only the number. There is no "not found" case and
-  no cancellation case (`.claude/rules/core.md` › Errors).
+  no cancellation case (`designing-core-logic`'s `references/conventions.md` › Errors).
 - **Key names are contract, and outlive the app.** Every key is a constant in
   `SecureKeys`, and `SecureKeysTests` pins each name. A Keychain item survives the app's
   deletion: a reinstalled app finds the secret a previous install wrote, and a renamed

@@ -16,7 +16,7 @@ description: >-
 
 **Owns:** taking open issues to a merged PR and a CLOSED issue. **Does not own:** the
 label vocabulary and issue-body rules (`triaging-issues`); the coding conventions
-(`.claude/rules/`).
+(the skills `AGENTS.md` › Skills maps to each path).
 
 **Done means all three:** the PR is merged, the issue is CLOSED (unless the user asked for a PR that leaves it open: [landing-outcomes.md](references/landing-outcomes.md)), and nothing was deleted
 or weakened to get there. **Invoking this skill authorizes every write it makes, merge
@@ -100,21 +100,21 @@ Take the narrower grouping on disagreement; shrinking never needs asking.
 
 ## 3. Implement
 
-One issue, one branch, one PR; the plan's `next:` line is the command. A rule under
-`.claude/rules/` loads only once a matching file is opened, so the implementer reads the
-rule for each area the issue touches before designing. Take a baseline
-of the confirmed verify command (serial: once on the branch; parallel: through
-`worktree_setup.sh`, the first worktree alone). Spawn
+One issue, one branch, one PR; the plan's `next:` line is the command. The implementer
+loads the skills `AGENTS.md` › Skills maps to the paths the issue touches before
+designing. Take a baseline of the confirmed verify command (serial: once on the branch;
+parallel: through `worktree_setup.sh`, the first worktree alone). Spawn
 [agents/implementation.md](references/agents/implementation.md) per issue, a batch's
 spawns in one message. **The full verify command runs once per branch** for the change:
-after implementation, before the push the PR opens from -- the implementer iterates on
-the narrowest checks and runs `just check` last. Every implementer uses the simulator
-`scripts/simulator-destination.sh` picks (no per-worker `SIMULATOR_DEVICE`) and shuts
-down each simulator it booted (`xcrun simctl shutdown <udid>`) when done: several booted
-devices exhaust the Mac's memory. Judge each result here: a `not-met` `ACCEPTANCE` line, an
-unaccepted `UNRESOLVED` call, or a user-facing change without a `CHANGELOG.md` entry
+after implementation, before the push the PR opens from -- the implementer iterates on the
+narrowest checks and runs `just check` last. Every implementer uses the simulator
+`scripts/simulator-destination.sh` picks (no per-worker `SIMULATOR_DEVICE`) and shuts down
+each simulator it booted (`xcrun simctl shutdown <udid>`) when done: several booted
+devices exhaust the Mac's memory. Judge each result here: a `not-met` `ACCEPTANCE` line,
+an unaccepted `UNRESOLVED` call, or a user-facing change without a `CHANGELOG.md` entry
 under `[Unreleased]` goes back. At most 2 resumes; a third miss is `NEEDS-CLARIFICATION`
-([implement-and-review.md](references/implement-and-review.md#3-implement), [recovery.md](references/recovery.md)).
+([implement-and-review.md](references/implement-and-review.md#3-implement),
+[recovery.md](references/recovery.md)).
 
 ## 4. Review the branch
 
@@ -127,7 +127,10 @@ second.** **`medium` is the standing default**, `high` only on the triggers in
 [cost-discipline.md](references/cost-discipline.md#code-review-effort), never `low` or
 `ultra`. `--fix` is serial-only; in parallel, numbered findings go to one sub-agent per
 branch ([agents/review-fix.md](references/agents/review-fix.md)). Read what the fix
-changed, run the narrowest check that covers it (the touched area's `.claude/rules/` file, else AGENTS.md's Validating table; the simulator check a touched path maps to, [the simulator gate](references/pr-ci-merge.md#the-simulator-gate)) -- never the full `just check` again -- push, record `--event review`
+changed, run the narrowest check that covers it (AGENTS.md's Validating table, or the
+touched area's skill; the simulator check a touched path maps to, [the simulator
+gate](references/pr-ci-merge.md#the-simulator-gate)) -- never the full `just check` again
+-- push, record `--event review`
 ([implement-and-review.md](references/implement-and-review.md#4-review-the-branch)).
 
 ## 5. Open the PR

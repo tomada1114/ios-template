@@ -22,7 +22,7 @@ extension XCTestCase {
             // The detail screen's created date: `LabeledContent` in a `Form` draws its
             // value in the system's secondary label color, which the audit reports as
             // "nearly passed" at body size. Recoloring it would depart from the system
-            // style (`.claude/rules/ui.md` › System first).
+            // style (`designing-ui`'s `references/views.md` › System first).
             return element.identifier == "createdDate"
 
         case .textClipped:

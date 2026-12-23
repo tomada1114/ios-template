@@ -1,39 +1,10 @@
----
-paths:
-  - "Packages/**/Sources/MyAppCore/**"
-  - "Packages/**/Tests/MyAppCoreTests/**"
----
-
-# MyAppCore
+# Conventions for Core
 
 Core holds every decision the app makes, because it is the one module the coverage floor
 measures. Everything here serves that: a test must reach every branch without waiting,
 and without depending on the machine's clock, language, or luck. Core may import
 `Foundation`, `Observation`, and `os` (logging is neither UI nor OS integration); the
 banned modules are listed in `AGENTS.md` › Architecture.
-
-## Test first
-
-- A behavior change in Core starts with a failing Swift Testing test in
-  `Tests/MyAppCoreTests`. Run `just test-fast <SuiteName>` and see it fail (a compile
-  error for a symbol that does not exist yet counts): a test that has never failed
-  proves nothing, however obvious the failure seems.
-- Write the smallest implementation that passes, rerun `just test-fast`, then refactor
-  while it stays green. Finish with `just test`: `test-fast` skips the 80% line / 75%
-  function floors, which only `just test` enforces.
-- Below a floor, add tests for the code you added. Never lower the floor, exclude a
-  path, or move logic out of Core to dodge it.
-- The test and its implementation land in the same commit; a red test is never
-  committed alone.
-- A Core test uses plain `import MyAppCore`, never `@testable import`: it exercises the
-  API the rest of the app calls, so an internal can be renamed without touching a test.
-  A test that seems to need an internal is testing a detail (test the behavior it
-  produces) or has found a declaration another module needs — make that `package`
-  (`swift.md` › Access Control).
-- Logic that wants to live in `MyAppUI`, `MyAppPlatform`, or `App/` belongs here
-  instead: if a view needs an `if`, or an adapter seems to need a test for a decision,
-  the condition moves into Core. An adapter's contract run is evidence for the adapter,
-  never the red test this loop starts from.
 
 ## Inject what Core would read from the world
 
@@ -116,8 +87,7 @@ root type.
   initializer is internal for the same reason: a test or a preview takes it from an
   `AppModel` (`TodoListViewModelFixture`).
 - Domain rules live in value types (`TodoItem`) the view model delegates to.
-- Why, reentrancy after an `await`, and the composition root: the `designing-core-logic`
-  skill's `references/view-models.md`.
+- Why, reentrancy after an `await`, and the composition root: `view-models.md`.
 
 ## Deliberately not adopted
 
@@ -131,10 +101,10 @@ root type.
 | Coordinators or routers | SwiftUI navigation state, owned by Core's `NavigationModel`, suffices at this size |
 | An event bus or `NotificationCenter` between Core types | Direct calls; an OS notification is observed through a port |
 
-The reasoning behind the layers themselves is the `designing-core-logic` skill's
-`references/design-reasons.md`. An app that adopts one of these rewrites its row here
-(and that file's entry, if it has one) in the same pull request, saying what the current
-shape could not solve (`AGENTS.md` › Before changing the architecture).
+The reasoning behind the layers themselves is `design-reasons.md`. An app that adopts
+one of these rewrites its row here (and that file's entry, if it has one) in the same
+pull request, saying what the current shape could not solve (`AGENTS.md` › Before
+changing the architecture).
 
 ## Errors
 
@@ -149,7 +119,7 @@ shape could not solve (`AGENTS.md` › Before changing the architecture).
 - No user content in a payload: no titles, typed text, paths, or URLs. Errors travel
   into logs, crash reports, and test output; `TodoRepositoryError` carries an
   identifier, never a title. Log once, where the error is handled, with the privacy
-  rules in `swift.md` › Logging.
+  rules in the `writing-swift` skill › Logging.
 - `throws(E)` when the caller decides by `E`'s cases (a port, an action with per-case
   recovery): the `catch` is exhaustive and a new case breaks every caller that must
   handle it. Plain `throws` when the caller only propagates or reports, or the body
@@ -158,8 +128,8 @@ shape could not solve (`AGENTS.md` › Before changing the architecture).
 - An empty result is not a failure (`fetchAll()` returns `[]`). Absence throws only where
   the port promises the caller must hear about it: `delete(id:)` reports `.notFound` so a
   stale caller finds out, and `TodoListViewModel.delete(_:)` then treats it as harmless.
-- Each case has an error-path test (`testing.md` › What to Test); a Core test makes the
-  fake throw it with `fail(_:with:)`.
+- Each case has an error-path test (the `writing-tests` skill › What to Test); a Core
+  test makes the fake throw it with `fail(_:with:)`.
 
 ### Cancellation
 
@@ -212,7 +182,7 @@ shape could not solve (`AGENTS.md` › Before changing the architecture).
   (`AGENTS.md` › Before changing the architecture) the owner approves before any
   translation lands.
 - Finding catalog drift, what each build does with the catalog, and the open questions a
-  second language raises: the `designing-core-logic` skill's `references/localization.md`.
+  second language raises: `localization.md`.
 
 ## Pinned by tests
 

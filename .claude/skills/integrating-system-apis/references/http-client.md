@@ -112,9 +112,9 @@ func loadItem(using client: APIClient) async {
   `AppConfiguration.apiBaseURLKey`; `AppConfiguration(infoDictionary:)` parses it and
   throws `missing` or `malformed`, and `App/` stops the launch on either, since only a
   broken build produces one. How to write the value — the `//` escape, `.invalid`
-  placeholders, no secrets — is `.claude/rules/project.md` › Per-configuration values.
-  Retries are `RetryingAPIClient`, below; auth, caching, and pagination are services or
-  decisions over this one, not options inside it.
+  placeholders, no secrets — is the `configuring-the-project` skill › Per-configuration
+  values. Retries are `RetryingAPIClient`, below; auth, caching, and pagination are
+  services or decisions over this one, not options inside it.
 
 ## Retrying a call
 
@@ -163,5 +163,5 @@ bare client — `RetryingAPIClient(client: apiClient)` — and calls the same `s
   attempts, from half a second, doubling, half jitter, a 30-second cap. The client takes
   a `Tuning`, an `any Clock<Duration>`, and a generator, so the `RetryPolicy…Tests`
   suites hand it `ManualClock` and `SplitMix64` (`Tests/MyAppTestSupport`) and assert
-  every wait without one passing (`.claude/rules/core.md` › Inject what Core would read
-  from the world).
+  every wait without one passing (`designing-core-logic`'s `references/conventions.md` ›
+  Inject what Core would read from the world).

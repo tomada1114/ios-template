@@ -1,11 +1,25 @@
 ---
-paths:
-  - "Packages/**/*.swift"
-  - "App/**/*.swift"
+name: writing-swift
+description: >
+  Conventions every Swift file here follows - value types first, exhaustive switches,
+  narrowest access control and package visibility, where a constant lives, error handling,
+  AppLog and log privacy, Swift 6 concurrency, and code that compiles for both iOS and
+  macOS. Use when writing, changing, or reviewing any Swift file in the package or the app
+  shell, when choosing between private, package, and public, when adding a log line, or
+  when a Sendable, actor-isolation, or missing-platform-guard error appears.
 ---
 
-Module-specific rules: `core.md` (MyAppCore), `ui.md` (MyAppUI, `App/`, LaunchUITests),
-`platform.md` (MyAppPlatform and its tests), `testing.md` (every test target).
+# Writing Swift
+
+**Owns:** the conventions that hold in every module. **Does not own:** what only one
+module follows, so load that skill as well:
+
+| Files | Skill |
+|---|---|
+| `MyAppCore` | `tdd`, then `designing-core-logic`'s `references/conventions.md` |
+| `MyAppUI`, `App/`, `LaunchUITests/` | `designing-ui`'s `references/views.md` |
+| `MyAppPlatform` | `integrating-system-apis`' `references/adapters.md`; `persisting-data` for a store |
+| Any test target | `writing-tests` |
 
 ## Design
 
@@ -17,8 +31,8 @@ Module-specific rules: `core.md` (MyAppCore), `ui.md` (MyAppUI, `App/`, LaunchUI
 - A `switch` over an enum `MyAppCore` declares lists every case and has no `default:`
   (group cases with `case .a, .b:` instead), so adding a case is a compile error at each
   switch that must decide about it rather than a silent fall into `default`. An enum the
-  SDK owns is the exception (`platform.md` › Mapping framework errors). No SwiftLint
-  rule enforces this; review does
+  SDK owns is the exception (`integrating-system-apis`' `references/adapters.md` ›
+  Mapping framework errors). No SwiftLint rule enforces this; review does
 
 ## Two platforms at compile time
 
@@ -38,7 +52,7 @@ Module-specific rules: `core.md` (MyAppCore), `ui.md` (MyAppUI, `App/`, LaunchUI
   then `public`
 - `package` is for a declaration another target *in* `Packages/MyAppKit` needs — a
   sibling module or a test target — that is not app API. It replaces `@testable import`
-  in a Core test (`core.md` › Test first). `App/` is an Xcode target outside the package
+  in a Core test (the `tdd` skill). `App/` is an Xcode target outside the package
   and cannot see it: whatever `App/` calls is `public`
 - `package` does not loosen the module boundaries: `MyAppUI` and `MyAppPlatform` still
   never import each other, and a view still does not mutate Core state directly
@@ -49,9 +63,10 @@ Module-specific rules: `core.md` (MyAppCore), `ui.md` (MyAppUI, `App/`, LaunchUI
   `convenience_type`). No global `let`, and no `Constants.swift` grab bag: a constant
   lives beside the one concern that uses it
 - Where each kind lives: a view's spacing, radius, or hit target in `DesignTokens`
-  (`ui.md`); a number someone might tune in Core's one `Tuning` type (`core.md`);
-  user-visible wording as a `static` on a caseless enum in Core (`TodoListStrings`); the
-  logging subsystem in `AppLog`, once; the UI tests' timeouts in one caseless enum
+  (`designing-ui`'s `references/views.md`); a number someone might tune in Core's one
+  `Tuning` type (`designing-core-logic`'s `references/conventions.md`); user-visible
+  wording as a `static` on a caseless enum in Core (`TodoListStrings`); the logging
+  subsystem in `AppLog`, once; the UI tests' timeouts in one caseless enum
   (`LaunchUITests/Support/Timeout.swift`'s `Timeout`)
 
 ## Error Handling
@@ -59,8 +74,9 @@ Module-specific rules: `core.md` (MyAppCore), `ui.md` (MyAppUI, `App/`, LaunchUI
 - No `try!` or force-unwrap (`!`) in production code; `guard let`/`throws` instead
 - Never swallow an error: handle it meaningfully or rethrow it
 - Never use errors for control flow
-- Designing an error type, typed vs. plain `throws`, and cancellation: `core.md` ›
-  Errors. Mapping a framework error in an adapter: `platform.md`
+- Designing an error type, typed vs. plain `throws`, and cancellation:
+  `designing-core-logic`'s `references/conventions.md` › Errors. Mapping a framework
+  error in an adapter: `integrating-system-apis`' `references/adapters.md`
 
 ## Logging
 

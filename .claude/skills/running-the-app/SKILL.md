@@ -20,9 +20,10 @@ description: >
 
 **Owns:** launching this app on the iOS Simulator to observe a change, reading what it
 emits, and the evidence that lands in the pull request. **Does not own:** whether a
-behavior belongs in a test at all (`.claude/rules/testing.md`, `.claude/rules/core.md`);
-how a system API is structured behind a port (`integrating-system-apis`); how a view is
-written (`.claude/rules/ui.md`); what a pull request looks like (`create-pr`).
+behavior belongs in a test at all
+(`writing-tests`); how a system API is structured behind a port
+(`integrating-system-apis`); how a view is written (`designing-ui`'s
+`references/views.md`); what a pull request looks like (`create-pr`).
 
 Running the app proves wiring, not logic. Every decision is owned by `MyAppCore` and
 gated by `just test`; `just build`, `just uitest`, and `just smoke` prove the app
@@ -62,7 +63,7 @@ between builds. A log line the change adds is the other proof — see it in the 
 ## Read what it says
 
 Shipped code logs through `AppLog` (`os.Logger`), never `print`
-(`.claude/rules/swift.md`'s Logging): one subsystem, the bundle identifier, and one
+(the `writing-swift` skill's Logging): one subsystem, the bundle identifier, and one
 category per concern (`todos`, `persistence`, `network`, `preferences`, `navigation`).
 
 ```bash
@@ -134,7 +135,7 @@ No gate runs any of this, so the pull request is where it lands. State the exact
 commands, not a paraphrase, and attach:
 
 - **A screenshot per changed state**, taken with the commands in the reference, in the
-  set `.claude/rules/ui.md` › Verifying a screen names.
+  set `designing-ui`'s `references/views.md` › Verifying a screen names.
 - **A log excerpt** with the predicate above it, for behavior whose only observable is a
   log line.
 

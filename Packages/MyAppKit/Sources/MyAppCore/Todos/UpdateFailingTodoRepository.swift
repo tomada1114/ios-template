@@ -40,7 +40,8 @@
             let stored = try await base.fetchAll()
             if stored.contains(where: { $0.id == item.id }) {
                 // `throws(TodoRepositoryError)` has no way to throw `CancellationError`,
-                // and the port has no `.cancelled` case (`core.md` › Cancellation: the
+                // and the port has no `.cancelled` case
+                // (`designing-core-logic` conventions › Cancellation: the
                 // awaiting action reads `Task.isCancelled`), so a cancelled hold ends
                 // early and the save fails as it would have.
                 await gate?.hold()

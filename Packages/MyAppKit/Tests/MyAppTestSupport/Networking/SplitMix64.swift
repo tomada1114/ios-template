@@ -1,7 +1,7 @@
 /// A seeded random number generator: the same seed draws the same sequence on every run
 /// and every machine, so a test of anything that draws — a jittered backoff, a shuffle —
-/// asserts exact values (`.claude/rules/core.md` › Inject what Core would read from the
-/// world).
+/// asserts exact values (`designing-core-logic` conventions › Inject what Core would
+/// read from the world).
 ///
 /// SplitMix64 (Steele, Lea, and Flood, 2014): small enough to read, and its output for a
 /// seed is published, so `SplitMix64Tests` holds it to reference values. The standard
