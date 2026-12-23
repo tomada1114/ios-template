@@ -63,11 +63,11 @@ dependency phrasings (`Depends on #N`, the spelling `triaging-issues` asks for).
   that read those settings.
 - **Port-before-adapter** -- a Core port (`TodoRepository`-style protocol)
   lands before the `MyAppPlatform` adapter and the `App/` wiring that use it.
-- **Append-target collision** -- a changelog, release-notes file, decision log,
-  or generated index that every PR appends to conflicts both-added even when
-  the code paths are disjoint. Find such files once, before grouping (what did
-  the last few merged PRs all touch?); branches that both append to one are a
-  same-file collision.
+- **Generated-file collision** -- two branches that each regenerate one file (an
+  index, a lockfile) conflict even when the code paths are disjoint, and the
+  result cannot be merged by hand: a same-file collision. A list every PR only
+  appends to, `CHANGELOG.md` above all, is not one
+  ([below](#parallel-vs-sequential-all-mode)).
 - **Shared-cause duplication** -- two issues that are symptoms of one underlying
   defect (the same rename, the same missing guard) produce the same hunks
   independently. If two shortlisted issues name the same symbol or the same

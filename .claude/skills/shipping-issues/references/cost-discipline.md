@@ -79,7 +79,7 @@ clean verdict:
 
 ## What the startup costs
 
-Steps 0 through 2c are one `plan.py` call and one `gh` fetch pair -- preflight,
+Steps 1 through 2c are one `plan.py` call and one `gh` fetch pair -- preflight,
 ranking, selection, repo profile and grouping in a single block. Two things keep
 it there, and both are easy to undo by accident:
 
@@ -159,7 +159,7 @@ any of:
 
 - **Architecture or a skeleton** -- a new target in `Package.swift`, the
   composition root in `App/`, the Core / UI / Platform boundary, the app shape
-  (windowed or menu-bar agent).
+  (device family, scene model).
 - **An interface, port, or schema** -- a new Core port and its adapter, an error
   taxonomy, a persisted data shape. The first implementer fixes the vocabulary
   every later one inherits.

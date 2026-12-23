@@ -69,27 +69,17 @@ lock names.
 
 ## A lock, sketched
 
-An illustration of an app's own lock, departing from the reference one; replace every
-value with the app's own.
+An app's own lock keeps every line of the reference one and replaces the values where it
+departs. An illustration of only the lines that changed:
 
 ```markdown
-## The lock
-
-- Accent color: system default. Nothing depends on its hue.
-- Custom colors: none; semantic system colors only.
 - Type: system font; `.largeTitle` for screen titles, `.body` for rows, `.footnote`
   for dates and counts.
-- Spacing and corner radius: template scale, unchanged.
 - Density: regular; `.insetGrouped` lists.
 - Symbols: SF Symbols only; hierarchical rendering in toolbars, monochrome in rows.
-- Materials and Liquid Glass: standard components only.
 - Navigation structure: one `NavigationStack`; the primary action in the bottom bar.
 - iPad layout: same as iPhone, text column at readable width.
 - Haptics: `.success` when an item is completed; nothing else.
-- Motion: system transitions only.
-- Copy style: title case for navigation titles and buttons; sentence case for section
-  headers, alerts, and empty states. Voice: short, plain, no exclamation marks.
-- App icon: placeholder until distribution is decided.
 ```
 
 Keep the sketch's level of detail: values and one reason each, not a style guide. The
