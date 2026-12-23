@@ -22,14 +22,15 @@ description: >
 adapter and the one store it opens, the versioned schema and its migrations, what the app
 does when the store will not open, the preferences port and its keys, and the
 secure-storage port, its keys, and the Keychain item behind it. **Does not
-own:** the conventions an adapter and its schema follow (`.claude/rules/platform.md` ›
-Persistence, loaded with any file under `MyAppPlatform/`); the view model that calls a
-repository (`.claude/rules/core.md` › View models); the Core error enum an adapter maps a
-SwiftData error into, and the mapping (`.claude/rules/core.md` › Errors,
-`.claude/rules/platform.md` › Mapping framework errors); an OS service or the HTTP client
-behind a port (`integrating-system-apis`); the fake-and-contract test pattern itself
-(`.claude/rules/testing.md`); a new package such as a database library (the Dependency
-Policy in `.claude/rules/project.md`).
+own:** the conventions every adapter follows (`integrating-system-apis`'
+`references/adapters.md`); the view model that
+calls a repository (`designing-core-logic`'s `references/conventions.md` › View models);
+the Core error enum an adapter maps a SwiftData error into, and the mapping
+(`designing-core-logic`'s `references/conventions.md` › Errors,
+`integrating-system-apis`' `references/adapters.md` › Mapping framework errors); an OS
+service or the HTTP client behind a port (`integrating-system-apis`); the
+fake-and-contract test pattern itself (the `writing-tests` skill); a new package such as
+a database library (the Dependency Policy in the `configuring-the-project` skill).
 
 ## Why SwiftData behind a port
 
@@ -58,12 +59,26 @@ what is private"). A pull request that changes either rewrites this skill in pla
 | Fakes and contracts | `Tests/MyAppTestSupport/`, in the folder named for the port's Core folder (`Todos/`: `InMemoryTodoRepository`, `TodoRepositoryContract`; `Preferences/`: `InMemoryPreferences`, `PreferencesContract`; `SecureStorage/`: `InMemorySecureStore`, `SecureStoringContract`) |
 | Store, migration, and adapter tests | `Tests/MyAppPlatformTests/` |
 
-Where SwiftData may appear, the `@ModelActor` adapter, and never editing a shipped schema
-version are `.claude/rules/platform.md` › Persistence. Enforced by: `.swiftlint.yml`'s
-`no_ui_import_in_core` and `ArchitectureBoundaryTests` (Core never imports SwiftData or
-Security, names `UserDefaults`, or calls `SecItemAdd`, `SecItemCopyMatching`,
-`SecItemUpdate`, or `SecItemDelete` — the scan covers those four calls and no other
-Security name).
+## Rules for the store
+
+- `@Model` types, `ModelContainer`, and `ModelContext` appear only in
+  `Sources/MyAppPlatform/Persistence/`, never in Core, a view, or `App/`. `App/` opens
+  the app's one container through `PersistenceStore.makeContainer(storage:)` and hands
+  it to each repository's `init(modelContainer:)` without importing SwiftData; no
+  repository opens a container of its own.
+- A SwiftData adapter is a `@ModelActor` actor that maps a record to a Core value inside
+  the actor, so no `@Model` object crosses the port.
+- A shipped `VersionedSchema` (`AppSchemaV1`) is never edited: a changed or new stored
+  model is a new schema version plus an `AppMigrationPlan` stage, with a test that opens
+  a store the previous version wrote (`AGENTS.md` › What is contract and what is
+  private). `SchemaMigrationTests` fails when a shipped version's shape drifts from its
+  pinned fingerprint, and `StoreFiles` writes and reopens the store file a migration test
+  needs.
+
+Enforced by: `.swiftlint.yml`'s `no_ui_import_in_core` and `ArchitectureBoundaryTests`
+(Core never imports SwiftData or Security, names `UserDefaults`, or calls `SecItemAdd`,
+`SecItemCopyMatching`, `SecItemUpdate`, or `SecItemDelete` — the scan covers those four
+calls and no other Security name).
 
 ## A repository is a port
 
@@ -86,7 +101,8 @@ public protocol TodoRepository: Sendable {
   (SwiftData's `@ModelActor`, or the fake), and crossing into it is a suspension point.
 - **Typed throws with a closed Core error enum.** `TodoRepositoryError` has three cases;
   the adapter maps every SwiftData error into one of them, so Core handles a closed set
-  and never learns which store failed (`.claude/rules/core.md` › Errors).
+  and never learns which store failed (`designing-core-logic`'s
+  `references/conventions.md` › Errors).
 - **The ordering is Core's.** `TodoItem.isOrderedBefore(_:_:)` defines display order and
   every implementation sorts by it, so a store's query language never decides behavior.
 - **A null object for "no store".** When the on-disk store cannot be opened, `App/` hands
@@ -98,7 +114,7 @@ public protocol TodoRepository: Sendable {
 Every port has exactly one fake and one contract function in `Tests/MyAppTestSupport`;
 the contract runs against the fake in `MyAppCoreTests` and against the SwiftData adapter
 with an in-memory store in `MyAppPlatformTests`, both under `just test`
-(`.claude/rules/testing.md`'s "One Contract Suite per Port").
+(the `writing-tests` skill's "One Contract Suite per Port").
 
 ## The SwiftData adapter
 
@@ -135,9 +151,9 @@ changing the port or the adapter.
 
 ## Before you call it done
 
-- [ ] The change follows `.claude/rules/platform.md` › Persistence (a changed stored
-      shape is a new schema version with its pinned fingerprint and its migration test,
-      `references/swiftdata.md`); `just lint` and `just test` pass.
+- [ ] The change follows "Rules for the store" above (a changed
+      stored shape is a new schema version with its pinned fingerprint and its migration
+      test, `references/swiftdata.md`); `just lint` and `just test` pass.
 - [ ] A changed preference key or default reads the old one and migrates it in Core, with
       a test that starts from the old value.
 - [ ] A changed secure key reads the old one, writes the new one, and deletes the old, in

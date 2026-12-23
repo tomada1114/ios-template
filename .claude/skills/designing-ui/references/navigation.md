@@ -3,8 +3,8 @@
 Why navigation is shaped the way it is. The rules a view follows — one
 `NavigationStack(path:)` and one `navigationDestination(for: AppRoute.self)` in
 `RootView`, `NavigationLink(value:)` in a screen, a new screen as a new `AppRoute` case —
-are `.claude/rules/ui.md` › Navigation, sheets, and alerts; this file holds the reasoning
-and the parts no rule states.
+are [views.md](views.md) › Navigation, sheets, and alerts; this file
+holds the reasoning and the parts no rule states.
 
 Which screen shows, and which sheet is presented over it, is Core state, not `@State`
 inside a view, so a deep link and state restoration have something to hold on to and a

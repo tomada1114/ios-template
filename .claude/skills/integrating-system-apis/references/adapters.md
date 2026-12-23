@@ -1,48 +1,25 @@
----
-paths:
-  - "Packages/**/Sources/MyAppPlatform/**"
-  - "Packages/**/Tests/MyAppTestSupport/**"
-  - "Packages/**/Tests/MyAppPlatformTests/**"
----
-
-# MyAppPlatform
+# Conventions for adapters
 
 An adapter translates and never decides. It sits outside the coverage floor, so any
 branch on domain values belongs in Core, where a test sees it. Fakes and contracts are
-`testing.md`; reaching a new iOS framework, a permission, or an `Info.plist` key is the
-`integrating-system-apis` skill.
+the `writing-tests` skill; where SwiftData may appear and how a schema changes is
+`persisting-data`'s "Rules for the store"; reaching a new iOS framework, a permission, or
+an `Info.plist` key is [SKILL.md](../SKILL.md).
 
 ## Adapters
 
 - An adapter implements a `Sendable` port Core declares. Core value types go in and come
   out; nothing framework-typed crosses the port.
-- Its shape follows `swift.md` › Concurrency: an actor, or a `Sendable` struct holding
-  only `Sendable` values.
+- Its shape follows the `writing-swift` skill › Concurrency: an actor, or a `Sendable`
+  struct holding only `Sendable` values.
 - An iOS-only call sits inside `#if os(iOS)` around the smallest translation that needs
   it, never around a decision, and so does its test.
-
-## Persistence
-
-- `@Model` types, `ModelContainer`, and `ModelContext` appear only in
-  `Sources/MyAppPlatform/Persistence/`, never in Core, a view, or `App/`. `App/` opens
-  the app's one container through `PersistenceStore.makeContainer(storage:)` and hands
-  it to each repository's `init(modelContainer:)` without importing SwiftData; no
-  repository opens a container of its own.
-- A SwiftData adapter is a `@ModelActor` actor that maps a record to a Core value inside
-  the actor, so no `@Model` object crosses the port.
-- A shipped `VersionedSchema` (`AppSchemaV1`) is never edited: a changed or new stored
-  model is a new schema version plus an `AppMigrationPlan` stage, with a test that opens
-  a store the previous version wrote (`AGENTS.md` › What is contract and what is
-  private). `SchemaMigrationTests` fails when a shipped version's shape drifts from its
-  pinned fingerprint, and `StoreFiles` writes and reopens the store file a migration test
-  needs.
-- Why one container, a versioned schema, the null object when the store will not open,
-  and the preferences port: the `persisting-data` skill.
 
 ## Mapping framework errors
 
 Mapping a framework error to the Core enum the port declares is translation; what the
-app does about it is Core's (`core.md` › Errors). Convert at the call site.
+app does about it is Core's (`designing-core-logic`'s `references/conventions.md` ›
+Errors). Convert at the call site.
 
 - **SwiftData:** `SwiftDataTodoRepository` catches `save()` and `fetch(_:)` failures and
   throws `.storageFailure`, or `.notFound` / `.corruptedRecord` where the adapter itself

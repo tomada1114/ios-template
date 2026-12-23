@@ -1,6 +1,6 @@
 /// Every number someone might tune, in one place: a test reaches a boundary by handing a
 /// type its own `Tuning`, and a product tweak is one edit here rather than a hunt for a
-/// literal in a method body (`.claude/rules/core.md` › One `Tuning` type).
+/// literal in a method body (`designing-core-logic` conventions › One `Tuning` type).
 ///
 /// A type that needs a tunable takes a `Tuning` in its initializer, defaulting to
 /// ``default`` — ``RetryingAPIClient`` is the worked example. A domain invariant is not

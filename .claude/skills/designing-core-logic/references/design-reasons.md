@@ -43,8 +43,8 @@ the adapters over one framework share what it opens (Persistence's one container
 
 The view model is plain Swift that `swift test` drives in milliseconds, so every decision
 a screen makes is unit-tested and coverage-gated; the view stays a thin renderer. How a
-view model is shaped: `.claude/rules/core.md` › View models; how it is owned and wired:
-[view-models.md](view-models.md).
+view model is shaped: [conventions.md](conventions.md) › View
+models; how it is owned and wired: [view-models.md](view-models.md).
 
 ## No package dependencies
 
@@ -54,12 +54,13 @@ opinion about networking, persistence, or analytics frameworks: SwiftData, `URLS
 `UserDefaults`, and the Keychain are first-party and sit behind ports, and an app adds
 what it needs.
 A new dependency needs a human's sign-off (`AGENTS.md`'s "Security and human approval")
-and passes the Dependency Policy in `.claude/rules/project.md`.
+and passes the Dependency Policy in the `configuring-the-project` skill.
 
 ## Patterns not adopted
 
 - **Combine for state** — the Observation framework replaces it.
 - **Core Data** — SwiftData is its successor on this OS floor (`persisting-data`).
 
-`.claude/rules/core.md`'s "Deliberately not adopted" table lists the rest, each with its
-reason; an app that adopts one rewrites that row and, where it has one, the entry here.
+[conventions.md](conventions.md)'s "Deliberately not adopted" table
+lists the rest, each with its reason; an app that adopts one rewrites that row and,
+where it has one, the entry here.

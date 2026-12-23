@@ -1,11 +1,14 @@
 ---
-paths:
-  - "scripts/**"
-  - ".githooks/**"
-  - ".claude/skills/**/scripts/*.sh"
+name: writing-repo-scripts
+description: >
+  Write or change a repository shell script - Bash 3.2 and POSIX utilities only, behavior
+  outside a git checkout, the ERR_ failure contract with Expected, Actual, and Next lines,
+  and its test file. Use when adding or editing anything under scripts/ or .githooks/, or
+  a shell script a skill ships, when a script fails only in CI or only on macOS, or when
+  writing or fixing a test under scripts/tests/.
 ---
 
-# Repository scripts
+# Writing Repository Scripts
 
 Every script under `scripts/` and `.githooks/pre-commit` follows these rules, whoever
 writes it. A shell script bundled in a skill (`.claude/skills/<name>/scripts/`) follows

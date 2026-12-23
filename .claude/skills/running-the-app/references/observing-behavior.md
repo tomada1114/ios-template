@@ -107,9 +107,10 @@ SIMCTL_CHILD_PROBE_STATE=known-state \
 
 **Do not add a launch hook to the app just to look at a state.** A state a Core test can
 construct is a state a `#Preview` can show by injecting a view model already in it
-(`.claude/rules/ui.md` › Previews). A hook is warranted only for a state that is expensive to
-reach by hand and wanted from both a UI test and a person; it is read in `App/`, the
-composition root, and turned into one value a Core type takes, as `-uiTesting` is.
+(`designing-ui`'s `references/views.md` › Previews). A hook is warranted only for a
+state that is expensive to reach by hand and wanted from both a UI test and a person; it
+is read in `App/`, the composition root, and turned into one value a Core type takes, as
+`-uiTesting` is.
 
 ## Drive a flow with a throwaway XCUITest
 
@@ -163,7 +164,7 @@ into `build/LaunchUITests.xcresult`; use it when you want both.
 
 The probe is deleted before the pull request, followed by `just generate`.
 `LaunchUITests/` holds the launch guarantee and nothing else; a behavior worth keeping
-is a Core test against a fake (`.claude/rules/testing.md` › Where a Test Goes).
+is a Core test against a fake (the `writing-tests` skill › Where a Test Goes).
 
 ## An iOS Simulator control tool, if your host has one
 

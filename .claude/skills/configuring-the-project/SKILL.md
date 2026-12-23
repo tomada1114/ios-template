@@ -1,14 +1,21 @@
 ---
-paths:
-  - "project.yml"
-  - "Packages/**/Package.swift"
-  - "Packages/**/Package.resolved"
-  - "mise.toml"
-  - ".swiftlint.yml"
-  - ".swiftformat"
-  - "scripts/coverage.sh"
-  - "Config/*.xcconfig"
+name: configuring-the-project
+description: >
+  Change project, package, or toolchain configuration - whether a dependency may be added
+  and under which license, version requirements and Package.resolved, project.yml and
+  project generation, a value that differs between Debug and Release, local device
+  signing, and how the Xcode and CLI tool pins move. Use when editing project.yml,
+  Package.swift, Package.resolved, mise.toml, .xcode-version, or an xcconfig, when
+  considering a third-party package, when adding a per-environment setting such as an API
+  URL, or when bumping a tool. Relaxing a lint rule or a coverage floor is changing-gates.
 ---
+
+# Configuring the Project
+
+**Owns:** what goes into the project, package, and toolchain configuration. **Does not
+own:** a file that enforces a rule (`changing-gates`); landing a bot's bump
+(`merging-dependency-prs`); capabilities, entitlements, and the device family
+(`starting-an-app`).
 
 ## Dependency Policy
 

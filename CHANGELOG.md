@@ -230,15 +230,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "Skills mirror" section, and the Codex-YAML frontmatter rule are removed; `typos` and
   `shellcheck` now cover `.claude/skills/`. The `steering-the-roadmap`, `updating-docs`,
   and `authoring-skills` skills and `docs/architecture/roadmap.md` are removed.
-- Coding conventions now live in path-scoped rules that load with the files they govern:
-  new `.claude/rules/core.md`, `ui.md`, `platform.md`, and `shell.md` replace the
-  `designing-errors`, `tdd`, `localizing-the-app`, `building-swiftui-screens`, and
-  `writing-repo-scripts` skills, and `swift.md` and `testing.md` keep only what applies
-  to every module. `designing-core-logic` keeps only design judgment on Core: why the
-  layers are split, view-model ownership and reentrancy, the composition root, and what
-  each build does with the String Catalog. `designing-ui` now covers only
-  the design lock, token values, Liquid Glass, Refero research, and why navigation is
-  shaped as it is. `AGENTS.md` drops
+- Coding conventions live in the skill that owns each subject, and `AGENTS.md` › Skills
+  maps each path to the skills to load; the path-scoped `.claude/rules/` directory is
+  gone. `tdd`, `writing-tests`, `writing-swift`, `writing-repo-scripts`, and
+  `configuring-the-project` are skills of their own, the conventions for Core, views, and
+  adapters are references of `designing-core-logic`, `designing-ui`, and
+  `integrating-system-apis`, and `persisting-data` holds the store's rules. The
+  `designing-errors`, `localizing-the-app`, and `building-swiftui-screens` skills are
+  folded into those. `AGENTS.md` drops
   its Skills table (and `scripts/checks/skills-index-complete.sh` with it), its
   "Repository scripts", "Enforcement layers", and "What no local gate sees" sections
   (now the `changing-gates` skill's `references/enforcement-layers.md`), and "GitHub
@@ -311,7 +310,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   named exceptions, each matched on the audit type and one element: contrast on the
   disabled `addButton`, contrast on the detail screen's created date (`LabeledContent`'s
   secondary value, given the `createdDate` identifier), and Dynamic Type clipping on the
-  single-line `newItemField`. `.claude/rules/ui.md` says what the audit covers and what
+  single-line `newItemField`. `designing-ui`'s
+  `references/views.md` says what the audit covers and what
   still needs a manual check.
 - `LaunchTests` now opens a `my-app://todo/<uuid>` link to the item its walk created
   and asserts the detail screen shows it, then a link to an unknown item and asserts
@@ -345,8 +345,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Plain-bash tests for every script under `scripts/`, run with the skills' Python suites
   by `just test-scripts`
 - Pre-commit staged guard for secret-shaped paths and content, and `just verify-hooks`
-- Path-scoped Claude Code rules under `.claude/rules/`, and a PostToolUse hook that formats
-  the edited Swift file
+- A PostToolUse hook that formats the edited Swift file
 - Harness self-checks (`just check-harness`)
 - Skills for repository scripts, gate changes, and skill authoring
 - Label sync, PR title check, PR auto-labeling, release-note categories, and the `main`

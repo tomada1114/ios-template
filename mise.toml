@@ -1,5 +1,5 @@
 # Pinned CLI tool versions — the dev-tool analog of a lockfile.
-# Never use "latest" or bump by hand: Renovate opens the bump PRs (policy: .claude/rules/project.md, Toolchain Pinning).
+# Never use "latest" or bump by hand: Renovate opens the bump PRs (policy: the configuring-the-project skill, Toolchain Pinning).
 [tools]
 xcodegen = "2.46.0"
 swiftlint = "0.65.1"

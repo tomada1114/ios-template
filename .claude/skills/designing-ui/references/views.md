@@ -1,17 +1,11 @@
----
-paths:
-  - "Packages/**/Sources/MyAppUI/**"
-  - "App/**"
-  - "LaunchUITests/**"
----
-
-# MyAppUI, App/, and LaunchUITests
+# Conventions for views, App/, and LaunchUITests
 
 A view renders Core state and forwards user intent to a Core action; it decides nothing.
 `MyAppUI` is outside the coverage floor, so a branch in a view is a branch no gate tests.
 `TodoListView` over `TodoListViewModel` is the worked example; copy its shape. What a
-screen looks like — the design lock, a token's value, custom glass — is the
-`designing-ui` skill; the view model itself is `core.md`.
+screen looks like — the design lock, a token's value, custom glass — is
+[SKILL.md](../SKILL.md); the view model itself is `designing-core-logic`'s
+`references/conventions.md`.
 
 ## Views and their models
 
@@ -36,7 +30,7 @@ screen looks like — the design lock, a token's value, custom glass — is the
   in `onAppear` with animations disabled and stored again right after, then written by
   an `onChange(of: path)` without `initial:` (the initial empty path would overwrite the
   stored one). It only carries the bytes — what restores, and when, is Core's — and the
-  modifier is left off under `-uiTesting` (the `designing-ui` skill's `references/navigation.md` › The path is
+  modifier is left off under `-uiTesting` (`navigation.md` › The path is
   restored per scene).
 - A model every scene shares comes from `AppModel`
   (`TodoListView(model: app.todoList, scene: lifecycle.id)`); a pushed screen's model
@@ -116,7 +110,7 @@ design-lock decision, never a per-screen one.
   screen. A screen pushes with `NavigationLink(value:)`. A new screen is a new `AppRoute`
   case and a new branch of the destination switch, never navigation state in a view's
   `@State`. Tabs versus a stack is the lock's. Why, and how deep links and the per-scene
-  path work: the `designing-ui` skill's `references/navigation.md`.
+  path work: `navigation.md`.
 - A button inside a `NavigationLink` row takes a non-default style
   (`.buttonStyle(.borderless)`, as `TodoDoneToggle`), or a tap follows the link.
 - `NavigationSplitView` only for a regular-width iPad layout the lock asks for.
@@ -150,7 +144,7 @@ design-lock decision, never a per-screen one.
   one longest in the foreground, otherwise the first open window — and is sticky: it
   keeps the failure until it closes, or goes to the background while another window is
   in the foreground (#133). A view never compares scenes or phases itself; the rule and
-  its reasons are the `designing-ui` skill's `references/navigation.md` › A failure
+  its reasons are `navigation.md` › A failure
   presents in one window.
 - `RootView` tells the `NavigationModel` what only the screen knows — a sheet started
   presenting (`sheetDidStartPresenting()`), a sheet finished leaving
@@ -158,9 +152,9 @@ design-lock decision, never a per-screen one.
   (`failureAlertDidLeave()`, after `dismissFailure(_:)`), the window's alerts changed
   (`failureAlertsDidChange()`, on `lifecycle.presentsFailure`) — and decides nothing
   with it: Core holds a deep link back while a sheet or an alert covers the stack,
-  because UIKit drops a push that lands on a presentation in flight (#140; the
-  `designing-ui` skill's `references/navigation.md` › A link waits until nothing covers
-  the stack). A new alert or sheet modifier reports the same way.
+  because UIKit drops a push that lands on a presentation in flight (#140;
+  `navigation.md` › A link waits until nothing covers the stack). A new alert or sheet
+  modifier reports the same way.
 - `WaitingLinkMarker` is the one view that exists for `LaunchUITests`: Debug-only,
   applied by `SceneRoot` only under `-uiTesting`, an invisible accessibility element
   while a link waits, since nothing a person sees says so.
@@ -179,7 +173,7 @@ design-lock decision, never a per-screen one.
   names the return key and `.onSubmit` calls the Core action;
   `.scrollDismissesKeyboard(.interactively)` on a scrolling form.
 - An iOS-only modifier (`.navigationBarTitleDisplayMode`, `.keyboardType`,
-  `.textInputAutocapitalization`) sits inside `#if os(iOS)` (`swift.md`).
+  `.textInputAutocapitalization`) sits inside `#if os(iOS)` (the `writing-swift` skill).
 
 ## Touch targets, motion, accessibility
 
@@ -229,11 +223,12 @@ key has a `comment` and an `en` value.
 
 ## LaunchUITests
 
-The one XCTest target proves only what the assembled app shows (`testing.md` › Where a
-Test Goes). It waits on a predicate with a timeout (`waitForExistence(timeout:)`),
-never `sleep`, and keeps its timeouts in `Support/Timeout.swift`'s `Timeout`. A wait or
-helper more than one test file needs (`focus`, `waitForDisappearance`) goes in
-`LaunchUITests/Support/`, never copied into a second file.
+The one XCTest target proves only what the assembled app shows (the `writing-tests`
+skill › Where a Test Goes). It waits on a predicate with a timeout
+(`waitForExistence(timeout:)`), never `sleep`, and keeps its timeouts in
+`Support/Timeout.swift`'s `Timeout`. A wait or helper more than one test file needs
+(`focus`, `waitForDisappearance`) goes in `LaunchUITests/Support/`, never copied into a
+second file.
 
 The launch test needs the full software keyboard: `waitForTheKeyboardToPresent` waits
 for it before typing, and the minimized bar a hardware keyboard brings never passes.

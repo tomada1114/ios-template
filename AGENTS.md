@@ -2,8 +2,8 @@
 
 This file holds what every agent needs before it knows which task it is on: what the
 app is, how to check a change, where code goes, and which decisions need a human. Each
-area's coding conventions are a rule under `.claude/rules/` ([Rules](#rules)); a kind of
-change's procedure, and the design of the subject it touches, is a skill; a value a gate
+area's coding conventions, a kind of change's procedure, and the design of the subject it
+touches are a skill ([Skills](#skills)); a value a gate
 enforces belongs to its config, and running the gate is how you learn it.
 
 ## Overview
@@ -95,7 +95,7 @@ an iPhone and on an iPad (the iPad run skips with a one-line notice in an app wh
 | A `just` recipe name, a workflow's `uses:`, `permissions:`, `concurrency:`, or `run:` shell, a Dependabot or Renovate commit prefix or cooldown, a skill's frontmatter, the `## Product` section, `.claude/settings.json`'s `permissions` rules, the Core import ban list (`.swiftlint.yml`'s `no_ui_import_in_core` or `ArchitectureBoundaryTests.forbiddenModules`), the gates `just check` or `ci.yml` runs, `.github/rulesets/main.json`'s required contexts, or a label an issue form, a workflow, a dependency bot, or `scripts/label-pr.sh` applies | `just check-harness` |
 | A skill under `.claude/skills/` | `just check-harness`; `just test-scripts` when the skill ships scripts (it runs their `scripts/tests/` unittest suite) |
 | A workflow under `.github/workflows/` | `just lint` (actionlint), then `just check-harness` |
-| Markdown, including a rule under `.claude/rules/` | `just lint` (its `typos` spell-check) |
+| Markdown | `just lint` (its `typos` spell-check) |
 | `.github/labels.yml`, or an issue form under `.github/ISSUE_TEMPLATE/` | `just lint` (its `typos` spell-check), then `just check-harness` (every applied label declared, once); `scripts/tests/sync-labels_test.sh` for `scripts/sync-labels.sh` itself |
 | `KeychainSecureStore`, or anything else that stores a Keychain item | `just test` for the fake's `SecureStoringContract` run and the adapter's status mapping, write sequence, and query dictionaries; then `just run` with the adapter called from `App/` — no gate stores a Keychain item, because the Keychain answers `errSecMissingEntitlement` to a test runner with no app around it, on the host and under `just test-ios` alike, so the PR carries the log evidence (`persisting-data`'s `references/secure-storage.md`) |
 | `.github/rulesets/main.json`, or `scripts/apply-ruleset.sh` | `scripts/tests/apply-ruleset_test.sh`; `just check-harness` for `main.json` (`scripts/checks/ruleset-contexts.sh` reads it) |
@@ -186,9 +186,9 @@ LaunchUITests/              # XCUITest on the iOS Simulator (XCTest by necessity
   production in Release) is a build setting in `Config/<Configuration>.xcconfig`,
   expanded by `project.yml`'s `info.properties` into `Info.plist` under one key, which
   `App/` reads once and Core's `AppConfiguration` parses; the steps are
-  `.claude/rules/project.md` › Per-configuration values. Never a secret: both files are
-  committed, and `Info.plist` ships readable in every copy of the app — a secret goes
-  through `SecureStoring`.
+  the `configuring-the-project` skill › Per-configuration values. Never a secret: both
+  files are committed, and `Info.plist` ships readable in every copy of the app — a
+  secret goes through `SecureStoring`.
 - `MyAppCore` never imports SwiftUI, UIKit, AppKit, Cocoa, SwiftData, CoreData, CloudKit,
   UserNotifications, CoreLocation, Photos, PhotosUI, StoreKit, WidgetKit, or Security —
   in any spelling. Enforced twice: `.swiftlint.yml`'s `no_ui_import_in_core` and
@@ -198,7 +198,7 @@ LaunchUITests/              # XCUITest on the iOS Simulator (XCTest by necessity
   and only those: no check looks for any other Security function, type, or constant.
 - The package also builds for macOS so `swift test` runs it on the host in seconds — the
   only way `scripts/coverage.sh` reads coverage — so every target compiles for macOS too
-  (`.claude/rules/swift.md`); the app itself is iOS-only. Shipped code logs through
+  (the `writing-swift` skill); the app itself is iOS-only. Shipped code logs through
   `AppLog`, never `print`.
 - A new feature is, in order: domain values, a port only for storage or an OS service
   (with its fake and contract), a view model (`AppModel` builds it), the adapter, the
@@ -237,7 +237,7 @@ layout, test helpers, log messages.
 ## Before changing the architecture
 
 The design is recorded once per subject, as it stands now, never as a log of decisions:
-in the rule or skill that owns it, this file's Architecture section (layer rules, app
+in the skill that owns it, this file's Architecture section (layer rules, app
 shape, contract), and its Product section (scope); git history holds what it used to be.
 The changes below, design changes, are hard to reverse, so the pull request that makes
 one also rewrites that description — the current design and its reasoning (what it
@@ -272,14 +272,38 @@ Each skill under `.claude/skills/` owns one kind of change; load the one whose
 description matches the task. Skills are edited there directly. Which gate holds what,
 and what none of them sees, is `changing-gates`.
 
-### Rules
+A skill does not load because a file was opened, so before designing a change, load every
+row its paths match:
 
-Each file under `.claude/rules/` loads once a file matching its `paths:` is opened,
-which is after a design is under way, so read the rule for each area a change touches
-before designing it: `core.md` (MyAppCore), `ui.md` (MyAppUI, `App/`, LaunchUITests),
-`platform.md` (MyAppPlatform and its tests), `swift.md`, `testing.md`, `shell.md`
-(`scripts/`, `.githooks/`: how a repository script is written and tested), `project.md`
-(project, package, and toolchain config), and `docs.md`.
+| What you touch | Load |
+|---|---|
+| Any Swift file | `writing-swift` |
+| `MyAppCore` | `tdd`, and `designing-core-logic` with its `references/conventions.md` |
+| `MyAppUI`, `App/`, `LaunchUITests/` | `designing-ui` with its `references/views.md` |
+| `MyAppPlatform` | `integrating-system-apis` with its `references/adapters.md`; `persisting-data` too for a store, a preference, or a secret |
+| A test, a fake, or a contract | `writing-tests` |
+| `project.yml`, `Package.swift`, `Package.resolved`, `mise.toml`, `.xcode-version`, `Config/*.xcconfig` | `configuring-the-project` |
+| `scripts/`, `.githooks/`, a skill's shell script | `writing-repo-scripts` |
+| A file that enforces a rule (`.swiftlint.yml`, a workflow, a harness check) | `changing-gates` |
+
+There is no `.claude/rules/` directory: a convention goes in the skill that owns its
+subject, or here when every task needs it.
+
+### Documentation
+
+- Document non-obvious behavior and trade-offs, never what the code or the type system
+  already says. A code example is valid Swift or shell that works with this project, and
+  a command matches its `justfile` recipe and CONTRIBUTING.md.
+- How the app is built and why lives in the skill that owns the subject, or in
+  Architecture above for a layer rule or a contract. There is no architecture overview,
+  decision record, design-philosophy page, or roadmap: never create one, or copy a
+  skill's design into another surface. Direction is the Product section and the open
+  issues.
+- `docs/` holds guides only: `getting-started.md` (removing the worked example),
+  `running-on-device.md` (`just run-device`), and `design-system.md`, the research record
+  behind `designing-ui`'s design lock, never a second copy of the lock.
+- A user-facing change gets a `CHANGELOG.md` entry under `[Unreleased]` in the same pull
+  request.
 
 ### Sub-agents
 

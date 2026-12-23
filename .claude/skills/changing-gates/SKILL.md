@@ -18,9 +18,11 @@ description: >
 `scripts/lint.sh`, `scripts/coverage.sh`, the commit-time guard under `scripts/guard/`,
 the harness checks under `scripts/checks/`, and `.github/workflows/*.yml` — and which
 gate can see a given change at all, recorded in
-[references/enforcement-layers.md](references/enforcement-layers.md). **Does not own:** adding a package dependency (the Dependency Policy in `.claude/rules/project.md`);
-the content of a repository-specific lint rule; how a script under `scripts/` is written
-(`.claude/rules/shell.md`); the label set in `.github/labels.yml` (`triaging-issues`).
+[references/enforcement-layers.md](references/enforcement-layers.md). **Does not own:**
+adding a package dependency (the Dependency Policy in the `configuring-the-project`
+skill); the content of a repository-specific lint rule; how a script under `scripts/` is
+written (the `writing-repo-scripts` skill); the label set in `.github/labels.yml`
+(`triaging-issues`).
 
 Never weaken a gate to make a check pass: that rule is stated in `AGENTS.md`'s
 "Security and human approval" and "Important Reminders" sections, and this skill does
@@ -74,7 +76,7 @@ A check in `scripts/lint.sh` is three edits, not one:
 `scripts/tests/lint_test.sh` pins `scripts/lint.sh`, one test file pins each hook
 section, and `scripts/tests/checks_test.sh` pins every harness check. A change to one of
 those files keeps its test green, and a new script gets a test as
-`.claude/rules/shell.md` › Tests requires.
+the `writing-repo-scripts` skill › Tests requires.
 
 ## `.swiftlint.yml`
 
@@ -82,10 +84,10 @@ those files keeps its test green, and a new script gets a test as
 opt-in rule, so a new SwiftLint release can add rules that fire on a pin bump. Every
 entry in `disabled_rules` carries a one-line trailing reason; a new entry without one
 is incomplete, and removing a rule needs explicit approval
-(`.claude/rules/project.md`). Prefer an inline `// swiftlint:disable:next <rule>` with
-a reason when only one site needs the exception — a global disable widens the gate for
-every future file; either, used to make a failing check pass, still needs sign-off.
-Repository-specific rules live under `custom_rules:`; there are two.
+(the `configuring-the-project` skill). Prefer an inline `// swiftlint:disable:next
+<rule>` with a reason when only one site needs the exception — a global disable widens
+the gate for every future file; either, used to make a failing check pass, still needs
+sign-off. Repository-specific rules live under `custom_rules:`; there are two.
 
 `no_ui_import_in_core` keeps `MyAppCore` from importing a UI, persistence, or
 OS-integration framework, and its module list changes together with
@@ -152,10 +154,10 @@ exception, is weakening a gate; a new target is a design change too.
 It pins every CLI tool the gates call; scripts call those tools by bare name and the
 caller provides PATH. A pin is an exact version, never `latest`, and is not bumped by
 hand: it is bumped by Renovate (`.github/renovate.json`), which opens a `deps:` pull
-request after a 7-day cooldown. `.claude/rules/project.md`'s Toolchain Pinning is the
-one statement of that policy, including why `.xcode-version` is the exception that is
-hand-bumped; landing the bot's pull requests is the `merging-dependency-prs` skill. A
-SwiftLint or SwiftFormat bump is a gate change in its own right: new rules or
+request after a 7-day cooldown. The `configuring-the-project` skill's Toolchain Pinning
+is the one statement of that policy, including why `.xcode-version` is the exception
+that is hand-bumped; landing the bot's pull requests is the `merging-dependency-prs`
+skill. A SwiftLint or SwiftFormat bump is a gate change in its own right: new rules or
 formatting may fire, and the fix is to the code or a reasoned `disabled_rules` entry on
 that PR, never to skip the bump silently. The Xcode pin lives in `.xcode-version`, which
 every macOS job reads through `.github/actions/select-xcode`.

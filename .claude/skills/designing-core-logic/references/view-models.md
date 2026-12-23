@@ -3,9 +3,10 @@
 Why the template's view models are owned the way they are, how they survive a re-entered
 `await`, and how `App/` and `AppModel` wire them. The shape every view model takes —
 action-shaped, derived state computed, injected time and identity, no side effects in
-`init`, built by `AppModel` — is `.claude/rules/core.md` › View models; how a view holds
-one is `.claude/rules/ui.md` › Views and their models. The worked example is the to-do
-list: `TodoListViewModel`, `TodoDetailViewModel`, `AppModel`, and `App/MyAppApp.swift`.
+`init`, built by `AppModel` — is [conventions.md](conventions.md) ›
+View models; how a view holds one is `designing-ui`'s `references/views.md` › Views and
+their models. The worked example is the to-do list: `TodoListViewModel`,
+`TodoDetailViewModel`, `AppModel`, and `App/MyAppApp.swift`.
 
 ## Why this shape
 
@@ -42,7 +43,7 @@ The view model is written for that:
 - A cancelled load leaves `items` untouched and `phase` back to what it was before the
   load, so a first load cancelled when its screen left leaves the list `idle` and the
   next appearance asks again. It reads `Task.isCancelled` after the fetch because
-  `TodoRepositoryError` has no cancellation case (`.claude/rules/core.md` ›
+  `TodoRepositoryError` has no cancellation case ([conventions.md](conventions.md) ›
   Cancellation).
 
 Each of these has a test in `TodoListViewModelTests` that drives the interleaving through

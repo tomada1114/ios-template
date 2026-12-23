@@ -42,7 +42,7 @@ import os
 ///
 /// It waits on an injected `Clock` and draws jitter from an injected generator, so
 /// `RetryPolicyTests` cover every wait without one passing — the worked example of
-/// both (`.claude/rules/core.md` › Inject what Core would read from the world). An
+/// both (`designing-core-logic` conventions › Inject what Core would read). An
 /// actor because the generator is state that concurrent calls draw from; calls still
 /// run concurrently, since each suspends while it sends and while it waits.
 public actor RetryingAPIClient {

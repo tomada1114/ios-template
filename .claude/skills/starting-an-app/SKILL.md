@@ -22,7 +22,7 @@ description: >
 `scripts/bootstrap.sh` performs, the order around it, the first two decisions after it,
 and what the new app keeps.
 **Does not own:** how a repository script is written or tested
-(`.claude/rules/shell.md`); what a gate file may contain (`changing-gates`).
+(the `writing-repo-scripts` skill); what a gate file may contain (`changing-gates`).
 
 <!-- bootstrap:keep-begin -->
 This repository ships a bootstrap script on purpose. Its placeholders are a fixed,
@@ -62,7 +62,7 @@ scripts/bootstrap.sh CoolApp --bundle-id-prefix io.example --github-user janedoe
 - **`replace()`** walks `git ls-files`, so only tracked files are touched: commit or
   stage a new file first if it should be renamed too. Binary and empty files are
   skipped. This is why the script refuses to run outside a git checkout
-  (`ERR_BOOTSTRAP_NOT_A_REPO`; **BACKGROUND:** `.claude/rules/shell.md`).
+  (`ERR_BOOTSTRAP_NOT_A_REPO`; **BACKGROUND:** the `writing-repo-scripts` skill).
 - **Keep markers:** a line containing the keep-begin marker (the text `bootstrap:keep-`
   followed by `begin`) through the next line containing the keep-end marker is never
   rewritten. The passages that explain the placeholders — the script's header,
@@ -148,7 +148,8 @@ while iPad stays, whether the iPad build supports multiple windows
 family, or a second window, costs far more than deciding it now.
 [references/device-families.md](references/device-families.md) holds what changes in
 `project.yml`, in `App/MyAppApp.swift`, and in `LaunchUITests` for each choice. How a
-screen adapts to size classes is `.claude/rules/ui.md`'s subject, not this one.
+screen adapts to size classes is `designing-ui`'s `references/views.md`'s subject, not
+this one.
 
 ## Capabilities and entitlements
 
@@ -190,7 +191,7 @@ the rename unchanged and is most of what starting from this template buys:
   (`scripts/check-staged.sh`, with the rules in `scripts/guard/`), the one layer that
   stops a secret-shaped path or credential before it reaches history. It knows nothing
   about the app, so keep it whatever the app becomes.
-- **The skills** under `.claude/skills/` and the rules under `.claude/rules/`. Drop a
+- **The skills** under `.claude/skills/`. Drop a
   skill only when the subject it owns actually leaves the repository — this one, for
   example, once the rename has landed.
 - **The label taxonomy** — `.github/labels.yml`, created on the new repository by

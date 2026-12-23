@@ -1,7 +1,7 @@
 import Synchronization
 
 /// A `Clock` whose time moves only when a test says so: the test double for every Core
-/// type that waits on an injected `any Clock<Duration>` (`.claude/rules/core.md` ›
+/// type that waits on an injected `any Clock<Duration>` (`designing-core-logic` conventions ›
 /// Inject what Core would read from the world).
 ///
 /// A sleeping task stays suspended until ``advance(by:)`` carries ``now`` to its

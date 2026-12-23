@@ -2,7 +2,7 @@
 # The two dependency bots open pull requests the PR-title check accepts, and wait the
 # same number of days after a release before opening one — so neither bot's PRs fail
 # `Validate PR title` and neither pulls a release the other still holds back
-# (.claude/rules/project.md, Toolchain Pinning).
+# (the configuring-the-project skill, Toolchain Pinning).
 #
 #   scripts/checks/dependency-bots-agree.sh [--root DIR]
 #
@@ -252,7 +252,7 @@ ${DAYS_SEEN}
 EOF
 fi
 check_report ERR_CHECK_BOT_COOLDOWN "the dependency bots' release cooldowns are missing or disagree" \
-    "every Dependabot entry's cooldown.default-days and Renovate's minimumReleaseAge set to the same number of days (.claude/rules/project.md, Toolchain Pinning)" \
+    "every Dependabot entry's cooldown.default-days and Renovate's minimumReleaseAge set to the same number of days (the configuring-the-project skill, Toolchain Pinning)" \
     "set each value named above to the one cooldown the policy states (\`default-days: 7\`, \`\"minimumReleaseAge\": \"7 days\"\`)"
 
 check_finish "dependency-bots-agree: every bot prefix is a PR-title type and every cooldown agrees."

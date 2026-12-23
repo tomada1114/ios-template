@@ -110,5 +110,5 @@ identifier and label, not by position.
 ## Not this reference's subject
 
 How a screen adapts between compact and regular size classes, and which layouts an
-iPad screen owes, is `.claude/rules/ui.md`'s subject. Recording the choice is
-`SKILL.md` › "Recording both decisions".
+iPad screen owes, is `designing-ui`'s `references/views.md`'s subject. Recording the
+choice is `SKILL.md` › "Recording both decisions".

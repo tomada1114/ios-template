@@ -51,9 +51,10 @@ Likely files: {paths from step 2's triage, or -- when step 2 was skipped on a
                the issue's own keywords right before spawning; never blank}
 Project conventions: read {workdir}/CLAUDE.md and
 {workdir}/AGENTS.md before writing code, and, before designing,
-the {workdir}/.claude/rules/ file for each area the issue touches
-(core.md, ui.md, platform.md, shell.md, ...): a rule loads only once
-a file it matches is opened, which is too late to shape the design.
+every skill the table under "Skills" in AGENTS.md maps to a path the
+issue touches (tdd and writing-swift for Core, designing-ui for a view,
+...), at {workdir}/.claude/skills/<name>/SKILL.md, with the reference
+file the table names.
 Decisions already made: {anything step 2/2b resolved, so it is not re-opened}
 Verification command: {verify_command, from step 3's smoke run -- if that
                         smoke run found none, say so explicitly here rather
@@ -70,8 +71,8 @@ Do:
    asks. If a better approach exists, say so in one sentence under
    SCOPE-NOTES and implement as asked.
 4. Add or update the tests that cover the change. While iterating, run only
-   the narrowest check that covers what you touched (the area's
-   .claude/rules/ file, else AGENTS.md's "Validating a change" table); run
+   the narrowest check that covers what you touched (AGENTS.md's
+   "Validating a change" table, or the area's skill); run
    the verification command above once, after your last change and before
    your last push. Report the exact command. For a performance task, re-run
    step 2's baseline under the same conditions and report both numbers under

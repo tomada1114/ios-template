@@ -2,15 +2,15 @@
 name: integrating-system-apis
 description: >
   Covers reaching an iOS system API or a remote API through a Core port under Swift 6
-  strict concurrency - the port, Platform adapter, fake, contract, and App/
-  wiring; the HTTPClient port, URLSessionHTTPClient, and the APIClient Endpoint
-  service; a permission status as a Core enum; Info.plist usage descriptions
+  strict concurrency - the port, Platform adapter, fake, contract, and App/ wiring; the
+  HTTPClient port, URLSessionHTTPClient, and the APIClient Endpoint service; a permission
+  status as a Core enum; Info.plist usage descriptions
   (INFOPLIST_KEY_NSCameraUsageDescription and friends), UIBackgroundModes,
   BGTaskSchedulerPermittedIdentifiers in project.yml, and App/PrivacyInfo.xcprivacy;
-  UserNotifications, PhotosPicker and loadTransferable, BGTaskScheduler, simctl
-  privacy; #if os(iOS) and what just test, just test-ios, and a device each prove. Use
-  when adding a notification, photo, camera, location, background-task, network call,
-  or other framework integration, when a permission prompt or a denied
+  UserNotifications, PhotosPicker, BGTaskScheduler, simctl privacy; #if os(iOS) and what
+  just test, just test-ios, and a device each prove. Use when writing or changing any
+  Platform adapter, adding a notification, photo, camera, location, background-task,
+  network call, or other framework integration, when a permission prompt or a denied
   permission is involved, when the app crashes at a missing usage-description string,
   when a framework type will not cross an actor boundary, or when tempted by @unchecked
   Sendable or nonisolated(unsafe).
@@ -20,14 +20,16 @@ description: >
 
 **Owns:** reaching an iOS framework from this app — the port and adapter shape, a
 permission as Core state, where a usage description and an `Info.plist` key live, and
-what can be tested where. **Does not own:** which capabilities and entitlements the app
-takes (`starting-an-app`, written as present state in `AGENTS.md` › Architecture);
-storage — a repository, SwiftData, a preference, or a secret in the Keychain
-(`persisting-data`); the test-first
-loop for the Core decision the port serves and the Core error enum an adapter maps into
-(`.claude/rules/core.md`); the mapping itself (`.claude/rules/platform.md`);
-running the app and the evidence a pull request carries (`running-the-app`); a picker or
-other control that lives in a view (`.claude/rules/ui.md`).
+what can be tested where. The conventions every adapter follows, and how a framework
+error maps to a Core one, are **REQUIRED:**
+[references/adapters.md](references/adapters.md) before writing or changing one. **Does
+not own:** which capabilities and entitlements the app takes (`starting-an-app`, written
+as present state in `AGENTS.md` › Architecture); storage — a repository, SwiftData, a
+preference, or a secret in the Keychain (`persisting-data`); the test-first loop for the
+Core decision the port serves (`tdd`) and the Core error enum an adapter maps into
+(`designing-core-logic`'s `references/conventions.md`); running the app and the evidence a
+pull request carries (`running-the-app`); a picker or other control that lives in a view
+(`designing-ui`'s `references/views.md`).
 
 ## The shape, before any OS code
 
@@ -120,11 +122,11 @@ service over `APIClient`, or a change to either.
 
 ## Two platforms at compile time
 
-The `#if os(iOS)` rules are `.claude/rules/swift.md` and `.claude/rules/platform.md`.
-For a system API that means `BGTaskScheduler`, a UIKit type, or
-`UIApplication.openSettingsURLString` sits behind the guard with its test, which
-`just test-ios` runs (inside local `just check` when the change touches the
-platform-adapter paths, and `just check-release`; no CI job runs it).
+The `#if os(iOS)` rules are the `writing-swift` skill and
+[references/adapters.md](references/adapters.md). For a system API that means
+`BGTaskScheduler`, a UIKit type, or `UIApplication.openSettingsURLString` sits behind the
+guard with its test, which `just test-ios` runs (inside local `just check` when the change
+touches the platform-adapter paths, and `just check-release`; no CI job runs it).
 
 A framework that compiles on macOS may still refuse to run in a test process.
 `UNUserNotificationCenter.current()` raises `bundleProxyForCurrentProcess is nil` in a
@@ -151,7 +153,7 @@ AVFoundation, HealthKit — adds it to both in the same pull request as the adap
 ## Never reach for `@unchecked Sendable` or `nonisolated(unsafe)`
 
 They turn the build green and leave the race, with the reason it was safe written
-nowhere, which is why using either needs sign-off (`.claude/rules/swift.md` ›
+nowhere, which is why using either needs sign-off (the `writing-swift` skill ›
 Concurrency). The actual fix, in this order:
 
 | The compiler says | The fix |

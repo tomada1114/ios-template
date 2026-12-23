@@ -49,8 +49,7 @@ project.yml               # XcodeGen manifest; MyApp.xcodeproj is generated and 
 ```
 
 [AGENTS.md](AGENTS.md)'s Architecture section holds the layer rules and what is contract.
-Each area's conventions are a path-scoped rule under [`.claude/rules/`](.claude/rules),
-and why each part is built the way it is lives in the skill under
+Each area's conventions, and why each part is built the way it is, live in the skill under
 [`.claude/skills/`](.claude/skills) that owns the subject — `designing-core-logic` for
 the layers, `persisting-data` for storage, `designing-ui` for screens and navigation,
 `changing-gates` for the toolchain. There is no separate architecture or roadmap

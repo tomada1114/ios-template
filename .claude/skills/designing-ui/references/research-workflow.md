@@ -3,9 +3,9 @@
 How an app cut from this template researches its design lock. The research needs nothing
 outside this repository and Apple's documentation: Apple's Human Interface Guidelines,
 Apple's own apps that do the same task, `designing-ui`'s `SKILL.md`, and
-`.claude/rules/ui.md`. `docs/design-system.md` is the template's own research record; its
-Brief, Reference lock, Decision ledger, and Sources sections are the shape an app's
-record takes.
+[views.md](views.md). `docs/design-system.md` is the template's own
+research record; its Brief, Reference lock, Decision ledger, and Sources sections are
+the shape an app's record takes.
 
 ## Steps
 
@@ -49,8 +49,9 @@ record takes.
    as open questions; the owner reviews the lock there. Never cite a page you did not
    open.
 7. **Implement and look.** Land the values where `design-lock.md` says, then take the
-   screenshot set `.claude/rules/ui.md` › Verifying a screen names and compare it
-   against the lock. Fix drift before the pull request, or name it there as accepted.
+   screenshot set [views.md](views.md) › Verifying a screen names and
+   compare it against the lock. Fix drift before the pull request, or name it there as
+   accepted.
 
 ## Keep out of the lock
 

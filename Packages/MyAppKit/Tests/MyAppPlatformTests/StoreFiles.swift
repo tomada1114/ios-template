@@ -24,7 +24,7 @@ enum StoreFiles {
         }
     }
 
-    /// A fresh directory of the test's own (`.claude/rules/testing.md` › Hygiene); the
+    /// A fresh directory of the test's own (the `writing-tests` skill › Hygiene); the
     /// caller removes it in a `defer`.
     static func scratchDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory

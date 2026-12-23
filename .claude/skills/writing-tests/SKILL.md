@@ -1,8 +1,21 @@
 ---
-paths:
-  - "Packages/**/Tests/**"
-  - "LaunchUITests/**"
+name: writing-tests
+description: >
+  Write or review a test and put it in the right target - a Core test over a fake, a
+  Platform test on the host or the Simulator, or the launch UI test; expected values that
+  do not come from the code under test, fakes instead of mocks, one contract suite per
+  port, edge cases, and no timing or shared state. Use when adding, changing, reviewing,
+  or repairing a test, a fake, or a contract, when a test is flaky or passes for the wrong
+  reason, or when deciding whether something can be tested at all. The order of work is
+  tdd.
 ---
+
+# Writing Tests
+
+**Owns:** where a test goes, how it is written, and what makes it worth keeping. **Does
+not own:** the red-green loop (`tdd`); what a system API lets a test prove
+(`integrating-system-apis`' `references/testing-where.md`); investigating a flaky UI
+test (`running-the-app`); a test of a shell script (`writing-repo-scripts`).
 
 ## Where a Test Goes
 
@@ -58,7 +71,7 @@ translation-only, and outside the coverage floor, precisely so that stays true.
   — `TodoListViewModelFixture` is the worked example: fixed dates and identifiers, and a
   view model whose clock and identifier source are pinned
 - A behavior change in Core is written test-first, and a Core test imports the public
-  API only (`core.md` › Test first)
+  API only (the `tdd` skill)
 
 ## What to Test
 
@@ -92,7 +105,7 @@ operation throw, `calls` and `snapshot` to read what happened, `onSave(_:)` and
 `public`, and matches its port's shape — an
 actor for an async port (`InMemoryTodoRepository`), a final class over a `Mutex` for a
 synchronous one (`InMemoryPreferences`) — so it is `Sendable` without an escape hatch
-(`swift.md` › Concurrency). Every test of a given port
+(the `writing-swift` skill › Concurrency). Every test of a given port
 uses that one fake, so the port's test-time behavior is defined in one place rather than
 re-stubbed per test. Asserting on the recorded calls is for the cases where *asking* is
 the behavior (not asking the repository before `load()`); otherwise assert on the state
@@ -145,10 +158,10 @@ protocol, not over either implementation, and every clause it checks is one the 
   runs them in parallel by default
 - No `sleep` or timing-based assertion in a unit test; that flakiness belongs to no one.
   When time must pass, the type under test takes its time as a parameter (`now:`, a
-  `Clock`, a delay — `core.md` › Inject what Core would read from the world), and the
-  test hands it a pinned value, a zero `Duration`, or a manually advanced test clock
-  (`ManualClock` in `Tests/MyAppTestSupport`) — never `Task.sleep` to wait for something
-  to happen
+  `Clock`, a delay — `designing-core-logic`'s `references/conventions.md` › Inject what
+  Core would read from the world), and the test hands it a pinned value, a zero
+  `Duration`, or a manually advanced test clock (`ManualClock` in
+  `Tests/MyAppTestSupport`) — never `Task.sleep` to wait for something to happen
 - A test that touches the file system gets its own directory:
   `FileManager.default.temporaryDirectory.appending(path: "MyAppTests-\(UUID().uuidString)")`,
   created in the test and removed in a `defer`. Never a fixed shared path, the checkout,

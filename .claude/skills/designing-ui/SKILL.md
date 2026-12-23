@@ -1,26 +1,31 @@
 ---
 name: designing-ui
 description: >
-  Covers deciding how this iOS app looks: the design lock in references/design-lock.md
-  (accent, custom colors, type, density, symbols, navigation structure, iPad layout,
-  haptics, motion, copy style, app icon), the values of the DesignTokens scale,
-  Liquid Glass and materials on the iOS 27 floor, researching the lock from
-  the HIG and Apple's own apps, and why navigation is a Core AppRoute enum with a per-scene
-  NavigationModel, AppSheet sheets, and Core-parsed deep links. Use when writing or
-  amending the design lock, changing a DesignTokens value, touching AccentColor.colorset
-  or AppIcon.appiconset, adding custom glass or a material, comparing a screen against
-  the lock, or changing how navigation, sheets, tabs, or deep links are structured.
+  Covers writing a SwiftUI view and deciding how this iOS app looks: what a view may
+  contain, sheets and alerts, Dynamic Type, touch targets, previews, and the launch UI
+  test's rules; the design lock in references/design-lock.md (accent, custom colors, type,
+  density, symbols, navigation structure, iPad layout, haptics, motion, copy style, app
+  icon), the values of the DesignTokens scale, Liquid Glass and materials on the iOS 27
+  floor, researching the lock from the HIG and Apple's own apps, and why navigation is a
+  Core AppRoute enum with a per-scene NavigationModel, AppSheet sheets, and Core-parsed
+  deep links. Use when adding or changing a view, a screen, App/ wiring, or LaunchUITests,
+  writing or amending the design lock, changing a DesignTokens value, touching
+  AccentColor.colorset or AppIcon.appiconset, adding custom glass or a material, comparing
+  a screen against the lock, or changing how navigation, sheets, tabs, or deep links are
+  structured.
 ---
 
 # Designing UI
 
 **Owns:** the visual decisions every screen obeys and where they are recorded — the
 design lock, the values in `DesignTokens` (`MyAppUI/DesignSystem/DesignTokens.swift`),
-custom glass and materials, and how the lock is researched. **Does not own:** the craft
-rules a single view follows — semantic colors, text styles, 44-point targets, contrast,
-toolbars, haptics, previews, and the screenshot set (`.claude/rules/ui.md`, loaded with
-any file under `MyAppUI/` or `App/`); the device family and scene model
-(`starting-an-app`); launching the app and taking screenshots (`running-the-app`).
+custom glass and materials, and how the lock is researched — and the craft rules a single
+view follows — semantic colors, text styles, 44-point targets, contrast,
+toolbars, haptics, previews, and the screenshot set: **REQUIRED:**
+[references/views.md](references/views.md) before writing anything under `MyAppUI/`,
+`App/`, or `LaunchUITests/`. **Does not own:** the device
+family and scene model (`starting-an-app`); launching the app and taking screenshots
+(`running-the-app`).
 
 Apple's Human Interface Guidelines are the baseline and are not restated. The template's
 own research — every reference, the reference lock, the ledger, and why each token
@@ -33,8 +38,8 @@ deep links are parsed, and what tabs or a split view would change:
 
 An iOS app earns trust by behaving like the other apps on the phone, so the system's
 answer is the default to every visual question, and a departure is made once, in the
-lock, never per screen. `.claude/rules/ui.md` › System first holds what that means
-for a view; this skill decides the departures.
+lock, never per screen. [references/views.md](references/views.md) › System first holds
+what that means for a view; this skill decides the departures.
 
 - **Accent:** `App/Assets.xcassets/AccentColor.colorset` is the one place it is set;
   `project.yml`'s `ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor` makes it
@@ -79,7 +84,7 @@ decisions made once, each a value or an explicit "system default".
 - **What it holds, and where each value lands:** **REQUIRED:** the same file's Fields.
 - **How to research it:** **REQUIRED:**
   [references/research-workflow.md](references/research-workflow.md) — the HIG,
-  Apple's own apps doing the same task, and `.claude/rules/ui.md`.
+  Apple's own apps doing the same task, and [references/views.md](references/views.md).
 - **Changing it:** edit the section in place — a corrected value and a new direction (a
   new accent, custom type, denser layout) alike — in the pull request that changes the
   code, rewriting the reason beside it; git history holds what it used to say.
@@ -97,10 +102,10 @@ decisions made once, each a value or an explicit "system default".
 
 ## Reviewing a screen against the lock
 
-Take the screenshot set `.claude/rules/ui.md` › Verifying a screen names and compare
-each against the lock (`references/design-lock.md`). Fix drift, or name it in the pull
-request as accepted. No gate sees any of this: the screenshots in the pull request are
-the evidence.
+Take the screenshot set [references/views.md](references/views.md) › Verifying a screen
+names and compare each against the lock (`references/design-lock.md`). Fix drift, or
+name it in the pull request as accepted. No gate sees any of this: the screenshots in
+the pull request are the evidence.
 
 ## Sources
 

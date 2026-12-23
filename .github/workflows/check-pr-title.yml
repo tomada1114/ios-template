@@ -31,7 +31,7 @@ jobs:
           # The action's default types plus `deps`. The bots' configured prefixes
           # must all appear here: dependabot.yml uses `deps:` (swift) and `ci:`
           # (github-actions), renovate.json uses `deps:` (policy:
-          # .claude/rules/project.md, Toolchain Pinning;
+          # the configuring-the-project skill, Toolchain Pinning;
           # scripts/checks/dependency-bots-agree.sh checks it).
           types: |
             feat
