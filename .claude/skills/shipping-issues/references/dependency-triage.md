@@ -170,7 +170,7 @@ Two paths lead here, and they differ only in who decides and when:
   This session decides it, on the critical path, before step 3.
 - **background -- [step 8b](../SKILL.md#8b-unblock-held-designs-in-the-background)**,
   for every *other* design-blocked issue: the ones this run just filed and the
-  ones already sitting in the backlog. An `architect` sub-agent decides each one
+  ones already sitting in the backlog. A sub-agent decides each one
   while this session keeps shipping, and does 1-2 and 4 below itself.
 
 Either way, the same four things happen in the same order:
@@ -200,7 +200,7 @@ orthogonal.
 
 [Step 8b](../SKILL.md#8b-unblock-held-designs-in-the-background)'s mechanics.
 Everything filed `--needs-design`, plus the design-blocked issues already in the
-backlog (step 1's `needs-design:`), gets one `architect` from
+backlog (step 1's `needs-design:`), gets one sub-agent from
 [agents/design-decision.md](agents/design-decision.md).
 
 - **Spawn and move on -- never block on one.** They run while this session keeps

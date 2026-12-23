@@ -85,7 +85,7 @@ actual CI state before deciding anything.
   [agents/ci-repair.md](agents/ci-repair.md), at most 3 attempts. The second and third
   attempts go to the same repair agent by `SendMessage` while it is reachable, with what
   the previous attempt tried; once the same failure has survived two attempts, a fresh
-  `architect` takes the third.
+  sub-agent takes the third.
 - `NO_CHECKS`, `ERROR`, `TIMEOUT` ->
   [recovery.md](recovery.md#no_checks-error-timeout-and-other-non-verdicts).
 

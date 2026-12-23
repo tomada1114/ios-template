@@ -1,8 +1,8 @@
 # CI repair (sub-agent prompt)
 
 Spawned at [SKILL.md step 6](../../SKILL.md#6-ci-to-green), only after
-`ci_watch.sh` returns `FAIL`, one PR at a time. **`executor` by default; a
-fresh `architect` once the same failure has survived two attempts in a row.**
+`ci_watch.sh` returns `FAIL`, one PR at a time. **A fresh
+sub-agent takes over once the same failure has survived two attempts in a row.**
 Attempt 2 is a `SendMessage` to the attempt-1 agent while it is reachable --
 it already read the log and the code -- carrying the new failing log path and
 what its last push did not fix.

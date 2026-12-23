@@ -57,9 +57,9 @@ run turns up goes to step 8.
 
 ### Spawning
 
-Fill [agents/implementation.md](agents/implementation.md) per issue and spawn it as
-`executor` -- or `architect` when the issue is foundational: blast radius, not
-difficulty ([cost-discipline.md](cost-discipline.md#the-foundation-exception-architect-for-what-the-backlog-builds-on)).
+Fill [agents/implementation.md](agents/implementation.md) per issue and spawn it,
+saying so in the prompt when the issue is foundational: blast radius, not
+difficulty ([cost-discipline.md](cost-discipline.md#foundational-issues-what-the-backlog-builds-on)).
 A change small enough that the handoff costs more than the work is implemented here
 ([the floor](cost-discipline.md#the-floor-too-small-to-delegate)). In parallel mode issue
 every spawn of the batch **in one message**, each with its own worktree path, never the
@@ -90,10 +90,9 @@ not another spawn. A resume names only what is left.
 **Reuse the agent that did the first run.** While it is still reachable, send the resume
 to it with `SendMessage` and its agent ID: it already read the issue, the code, and its
 own diff, and a new spawn would pay for all of that again from a cold start. Spawn a
-fresh agent -- on the same tier as the first run -- only when that agent is gone, or when
+fresh agent only when that agent is gone, or when
 its own context is what went wrong (it misread the issue and every later turn builds on
-the misreading). A resume never changes tier: a foundational issue the first run got
-half-right is exactly where the remaining judgment sits.
+the misreading).
 
 A run that returned without a report, stopped before pushing, or missed or widened the
 spec: [recovery.md](recovery.md). Never re-spawn an agent that returned without its
@@ -125,12 +124,12 @@ findings list, check what the review actually read.
 `--fix` applies the findings to this session's working tree, which in serial mode is the
 branch under review. It is **serial-mode only**
 ([why](recovery.md#--fix-and-why-it-is-serial-mode-only)). Host will not launch
-`/code-review` at all -> [agents/review-fallback.md](agents/review-fallback.md) on
-`architect`, triaged the same way.
+`/code-review` at all -> [agents/review-fallback.md](agents/review-fallback.md),
+triaged the same way.
 
 ### Parallel: a fix agent per branch
 
-Parallel mode reviews without `--fix` and spawns one `executor` per branch from
+Parallel mode reviews without `--fix` and spawns one sub-agent per branch from
 [agents/review-fix.md](agents/review-fix.md), all in one message; a branch with zero
 accepted findings gets no spawn. **Number the findings `F1`, `F2`, ... before handing
 them over** -- the fix agent returns `APPLIED`/`REJECTED` against those numbers, and

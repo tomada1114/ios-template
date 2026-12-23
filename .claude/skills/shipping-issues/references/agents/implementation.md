@@ -1,12 +1,11 @@
 # Implementation (sub-agent prompt)
 
 Spawned at [SKILL.md step 3](../../SKILL.md#3-implement), one issue at a time.
-**`executor` is the default; `architect` when the issue is foundational** --
-architecture or a skeleton, an interface/port/schema, or a skill, instruction
-file, or gate whose shape the rest of the backlog copies. The test is blast
-radius, not difficulty:
-[cost-discipline.md#the-foundation-exception-architect-for-what-the-backlog-builds-on](../cost-discipline.md#the-foundation-exception-architect-for-what-the-backlog-builds-on).
-A resume/patch run stays on the tier its first run used, and is a `SendMessage`
+When the issue is foundational -- architecture or a skeleton, an
+interface/port/schema, or a skill, instruction file, or gate whose shape the rest
+of the backlog copies -- add a line to the prompt saying so
+([cost-discipline.md](../cost-discipline.md#foundational-issues-what-the-backlog-builds-on)).
+A resume/patch run is a `SendMessage`
 to the same agent while it is reachable, naming only what is left
 ([implement-and-review.md](../implement-and-review.md#resuming-a-run)).
 
