@@ -71,7 +71,7 @@ Return exactly these sections, nothing else:
 - [#A, #B] -- <why they are safe together: the disjoint file sets you actually
   checked, not an assumption from the titles>
 - serialize: #C -- <what forces it alone: shared infra, a lockfile, a migration,
-  an append-target file, or an overlap with #A/#B>
+  a generated file, or an overlap with #A/#B; a CHANGELOG.md entry never does>
 (Omit this section entirely unless {mode} is `all`. Apply the "Parallel vs
 sequential" rules in dependency-triage.md; a group you cannot justify from
 paths you grepped is not a group -- list its issues under `serialize:` instead.

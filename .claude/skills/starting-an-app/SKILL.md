@@ -123,7 +123,7 @@ fake-plus-contract shape.
 
 `AGENTS.md`'s `## Product` section is the one part of that file about the application
 rather than the harness: what the app is and who it is for, the core interaction, the
-**Non-goals**, and where those decisions are recorded. Write it immediately after the
+**Non-goals**, and why it is shaped this way. Write it immediately after the
 rename, before `just check` and before the first feature — an agent picking up an issue
 here has no other in-repo answer to "is this in scope?", and a non-goal nobody wrote
 down is one an eager implementer reads as a feature.

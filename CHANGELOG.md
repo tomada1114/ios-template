@@ -171,6 +171,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Work is no longer split by model. The sub-agent definitions under `.claude/agents/` are
   removed; every sub-agent `shipping-issues` spawns is a general-purpose one that inherits
   the session's model and effort, and `AGENTS.md`'s "Sub-agents" says so.
+- `shipping-issues` no longer contradicts itself about parallel batches and conflicts: a
+  shared `CHANGELOG.md` entry never serializes two issues, and a conflicted pull request
+  merges the default branch instead of rebasing. `changing-gates` keeps what no gate sees
+  and the analyzer rules in `references/unseen-by-gates.md` and
+  `references/analyzer-rules.md`.
 - `just check-release` now also runs the launch UI test on an iPad: the new
   `just uitest-ipad` (`scripts/uitest-ipad.sh`) runs `uitest-build` and `uitest-run`
   under `SIMULATOR_FAMILY=ipad` on the first available iPad on the newest runtime

@@ -78,9 +78,9 @@ main checkout -- spawned one after another, they run one after another.
 | `MEASURE` | [Step 4](#4-review-the-branch) -- what review findings are checked against. |
 | `SCOPE-NOTES` / `FOLLOW-UPS` | Step 8 ([filing-followups.md](filing-followups.md)). |
 
-`CHANGELOG.md` is an append-target file: two branches of one parallel batch that both
-add an entry conflict on merge, which is why step 2c serializes them
-([dependency-triage.md](dependency-triage.md#parallel-vs-sequential-all-mode)).
+Two branches of one parallel batch that both add a `CHANGELOG.md` entry may conflict when
+the later one is brought up to date. That is expected and no reason to serialize them:
+keep both entries ([recovery.md](recovery.md#a-merge-conflict)).
 
 ### Resuming a run
 

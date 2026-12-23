@@ -24,7 +24,7 @@ report `SKIPPED(<why>)`, and in `all` mode move on.
 Open a PR from `<branch>` against `<default_branch>`, titled `<PR-TITLE>`. The body must
 carry **`Closes #N`** after the summary (a bare `#N` closes nothing) and target the
 **default branch** (auto-close only fires there). Build it from `PR-SUMMARY`,
-`Closes #N`, and `TEST-PLAN`, in the shape of `.github/pull_request_template.md` --
+`Closes #N`, and `TEST-PLAN`, in the shape of `.github/PULL_REQUEST_TEMPLATE.md` --
 Summary, Test Plan, and its Checklist ticked only for what actually ran. Record
 `--event pr-created --field issue=<n> --field pr=<url>`, then:
 

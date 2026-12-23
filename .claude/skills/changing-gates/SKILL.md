@@ -39,24 +39,13 @@ command into `justfile`, `.githooks/pre-commit`, or a workflow `run:` step. The 
 shape holds elsewhere: CI's `test` job calls `scripts/coverage.sh` (what `just test`
 runs) and nothing else, and its `lint` job calls `scripts/tests/run.sh` and
 `scripts/checks/run-all.sh` (what `just test-scripts` and `just check-harness` run).
-The simulator recipes run only locally. `just check` runs `uitest-build` and
-`uitest-run` when `scripts/simulator-relevant.sh --check uitest` says the change touches
-the UI or app paths, and `test-ios` when `--check test-ios` says it touches the
-platform-adapter paths; without `--check` the same script decides whether CI's `test`
-job has macOS work. `just check` runs the launch UI test on an iPhone only. `uitest-ipad`,
-`smoke`, `build-device`, and `analyze` run in neither `just check` nor CI:
-`just check-release` runs them, after `CHECK_ALL=1 SIMULATOR_FAMILY=iphone just check`
-(its iPhone legs pin the family, so a `SIMULATOR_DEVICE` naming an iPad fails them), on
-`main` before a release tag and after a batch of merges. `uitest-ipad`
-(`scripts/uitest-ipad.sh`) first runs `xcodegen generate` and reads the resolved
-`TARGETED_DEVICE_FAMILY` of the app the launch UI test runs in (`xcodebuild
--showBuildSettings`, under the lock): exactly `"1"` skips with a one-line notice, a value
-it cannot read fails the run, never skips it. Otherwise it runs `uitest-build` and
-`uitest-run` under `SIMULATOR_FAMILY=ipad` on an iPad `scripts/simulator-destination.sh`
-resolves at run time (`SIMULATOR_IPAD_DEVICE` picks one; `SIMULATOR_DEVICE` is ignored),
-into `build/LaunchUITests-ipad.xcresult`, and shuts that iPad down after only if this
-run booted it; why they wait for it, and what that leaves
-unseen, is [references/enforcement-layers.md](references/enforcement-layers.md) › Gaps.
+The simulator recipes run only locally: `just check` runs the ones whose paths the change
+touches (`scripts/simulator-relevant.sh --check …`), on an iPhone, and
+`just check-release` runs every one, plus `uitest-ipad`, `smoke`, `build-device`, and
+`analyze`, on `main` before a release tag and after a batch of merges. How each resolves
+its device and when it skips is the table in
+[references/enforcement-layers.md](references/enforcement-layers.md); why they wait for
+the release check, and what that leaves unseen, is its Gaps section.
 `scripts/checks/just-check-matches-ci.sh` holds `just check` and CI to the same set of
 gates, in both directions, apart from its reasoned exception list.
 
@@ -102,29 +91,14 @@ the four load-bearing parts of `no_print_in_sources` a widening edit usually bre
 `analyzer_rules` holds `unused_declaration` and `unused_import`. They run only under
 `swiftlint analyze`, never `swiftlint lint`, so `just lint`, the hook, and CI's `lint`
 job never see them: `just analyze` (`scripts/analyze.sh`, in `just check-release`)
-does. It makes its own compiler log — a
-clean `build-for-testing` of the app scheme and of the package's `…-Package` scheme for
-the iOS Simulator — because the analyzer needs every file's compile command, an
-incremental build leaves up-to-date files out, and `unused_declaration` counts a
-reference only from a file it analyzes: without the test targets an `internal` reached
-only through `@testable import` reads as unused, and without the iOS compile so does
-code reached only behind `#if os(iOS)`. SwiftLint skips a file it has no compiler
-arguments for silently, so the script fails (`ERR_ANALYZE_FILE_NOT_COMPILED`) when any
-Swift file under `App/`, `LaunchUITests/`, or a package's `Sources/` or `Tests/` is in
-no compile command. `public` declarations are skipped (the rule's default): they are
-the package's API. A flagged declaration or import is removed in the code, by hand —
-an import can be needed on macOS, which the iOS analysis does not compile, so `just
-test` follows — never excluded or disabled; that would be weakening the gate. The
-analysis sees only one Debug iOS Simulator compile, so a declaration or import used
-only under `#if os(macOS)`, `#if !DEBUG`, or `#if !targetEnvironment(simulator)` is
-inactive there and can be flagged falsely: do not delete that one — restructure it so
-the analyzed build references it, or report it in the pull request. Every local package
-under `Packages/` with a `Package.swift` is built and analyzed, and a checkout path
-holding a space is refused (`ERR_ANALYZE_PATH_HAS_SPACE`): SwiftLint splits a compile
-command on spaces.
-No pull request runs `just analyze`, so an `analyzer_rules` edit is checked by running
-it by hand before the pull request. `trailing_comma` is set to agree with
-SwiftFormat; the two tools must never disagree about one file.
+does. No pull request runs it, so an `analyzer_rules` edit is checked by running it by
+hand before the pull request. **REQUIRED:** before editing `analyzer_rules` or
+`scripts/analyze.sh`, or answering a finding, read
+[references/analyzer-rules.md](references/analyzer-rules.md): why the script builds its
+own compiler log, and which findings are false and must not be deleted.
+
+`trailing_comma` is set to agree with SwiftFormat; the two tools must never disagree
+about one file.
 
 ## `.swiftformat`
 
@@ -234,52 +208,12 @@ list and which of it `actionlint`, `zizmor`, and `just check-harness` check.
 
 ## What no gate here sees
 
-A Release build is only launched, not exercised: `just smoke` asserts that it starts and
-stays alive for ten seconds on a simulator, and nothing more. The one XCUITest target,
-`LaunchUITests/LaunchTests.swift` (`just uitest`), holds two tests:
-`testLaunchedAppAddsOpensHidesAndDeletesAnItem` walks one launch through adding an item,
-opening and closing the About sheet, opening the item's detail screen by tap and by deep
-link (and an unknown item's not-found state), completing and hiding it, showing it
-again, and deleting it in Edit mode, and runs Xcode's accessibility audit on the empty
-list, the list with an item, the About sheet, the detail screen, the not-found state,
-and the All Done state, in light appearance at the default text size;
-`testAFailedTogglePresentsTheFailureOverTheDetailScreenAndOverASheet` asserts that a
-failed save presents its alert over the detail screen, over the About sheet when the
-failure arrives while the sheet is up, and again over the stack when a deep link closes
-the sheet under the alert. They run on the one simulator
-runtime the pinned Xcode ships, only locally — on an iPhone in `just check` when the
-change touches the UI or app paths, and on an iPhone and an iPad in `just check-release`
-(the iPad run skipped for an iPhone-only app) — never in CI. A regular-width iPad layout
-is therefore seen only at `just check-release`, and multiple windows by no UI test. Dark mode, large text, and every other state go unaudited. Any other UI
-behavior, and every `MyAppUI` code path, is outside the coverage floor and asserted by
-no gate. Code under `#if os(iOS)` in the Swift package is tested only by local `just
-test-ios` (inside `just check` when the change touches the platform-adapter paths, and
-`just check-release`) — `swift test` builds the package for the host Mac — and the
-coverage floor never sees it. CI records only the package tests and coverage on the
-host: a pull request whose author skipped `just check` reaches review with no simulator
-evidence. Nothing on a pull request's path runs `just analyze`, `just build-device`, or
-`just smoke`, nor `just uitest` or `just test-ios` unless the diff touches their paths:
-an unused declaration, a device-only compile break, a Release launch crash, or an
-iOS-only test failure merges unseen and is found at the next `just check-release`.
-Nothing re-verifies `main` on macOS after a merge until someone runs `just
-check-release` there, so two pull requests that pass separately can break `main`
-together. Nothing runs the app or the package tests on a
-physical device (`just build-device` only compiles and links Release for one, unsigned,
-and checks the bundle holds `PrivacyInfo.xcprivacy` declaring every required-reason API
-the linked executable uses; nothing installs it), or on any iOS release but the one the pinned Xcode ships: the
-local simulators run the Xcode-pinned runtime only. Info.plist usage-description strings,
-entitlements, and signing settings are unchecked. The privacy manifest is held to the
-code twice: by a textual scan of the shipped sources on every pull request
-(`RequiredReasonAPITests`, the fast signal) and by the linked binary's imports and
-selectors at `just build-device` (the authority: no pull-request gate runs it,
-`just check-release` does, and an author who adds a required-reason call or edits
-`App/PrivacyInfo.xcprivacy` runs `just build-device` directly) —
-why both, and what each misses, is
-[references/enforcement-layers.md](references/enforcement-layers.md) › Gaps. A
-required-reason call inside an embedded framework or reached through `dlsym`, and
-whether a declared reason is the right one, are unchecked. Each is a place a change can be wrong
-while every gate passes; a gate proposed to close one is a real gate change and belongs
-in the PR as one. What every local layer misses — a skipped hook, an edit on GitHub, a
-tool other than Claude Code — is listed in
-[references/enforcement-layers.md](references/enforcement-layers.md) › What no local
-gate sees.
+In short: no gate exercises a Release build beyond launching it, runs anything on a
+physical device or on another iOS release, or asserts UI behavior beyond the two launch
+UI tests; CI runs no simulator check; and Info.plist usage strings, entitlements, and
+signing are unchecked. **REQUIRED:** before answering which gate would have caught a
+change, or proposing a gate that closes a gap, read
+[references/unseen-by-gates.md](references/unseen-by-gates.md) for the full list. What
+every local layer misses — a skipped hook, an edit on GitHub, a tool other than Claude
+Code — is [references/enforcement-layers.md](references/enforcement-layers.md) › What no
+local gate sees.
